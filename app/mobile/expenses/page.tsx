@@ -46,7 +46,7 @@ export default function MobileExpenses() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold mb-2">Expense Submitted</h2>
+          <h2 className="text-xl font-semibold mb-2">Expense submitted</h2>
           <p className="text-gray-600">Awaiting approval</p>
         </div>
       </div>
@@ -68,10 +68,10 @@ export default function MobileExpenses() {
           <select
             value={selectedJob}
             onChange={(e) => setSelectedJob(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
           >
             <option value="">Select a job</option>
-            {mockJobs.filter(j => j.status === 'active').map(job => (
+            {mockJobs.filter(j => j.status === 'active' && j.billingStatus !== 'archived').map(job => (
               <option key={job.id} value={job.id}>
                 {getJobNumber(job.id)} - {job.name}
               </option>
@@ -88,7 +88,7 @@ export default function MobileExpenses() {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
           />
         </div>
 
@@ -100,7 +100,7 @@ export default function MobileExpenses() {
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
           >
             <option value="">Select category</option>
             {categories.map(cat => (
@@ -124,7 +124,7 @@ export default function MobileExpenses() {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="0.00"
-                className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
               />
             </div>
             <VoiceInput
@@ -152,7 +152,7 @@ export default function MobileExpenses() {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="What was this expense for?"
               rows={3}
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c] resize-none"
             />
             <VoiceInput
               onTranscript={(text) => {
@@ -167,7 +167,7 @@ export default function MobileExpenses() {
         {/* Receipt Upload */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Receipt (Optional)
+            Receipt (optional)
           </label>
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
             {receipt ? (
@@ -198,7 +198,7 @@ export default function MobileExpenses() {
               htmlFor="receipt-upload"
               className="inline-block px-4 py-2 bg-gray-100 text-sm font-medium rounded-lg cursor-pointer hover:bg-gray-200"
             >
-              {receipt ? 'Change Photo' : 'Take Photo'}
+              {receipt ? 'Change photo' : 'Take photo'}
             </label>
           </div>
         </div>
@@ -207,9 +207,9 @@ export default function MobileExpenses() {
         <button
           onClick={handleSubmit}
           disabled={!selectedJob || !amount || !category || !description}
-          className="w-full bg-black text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
+          className="w-full bg-[#ea580c] text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-[#c2410c] transition-colors"
         >
-          Submit Expense
+          Submit expense
         </button>
 
         <p className="text-center text-sm text-gray-500 mt-4">

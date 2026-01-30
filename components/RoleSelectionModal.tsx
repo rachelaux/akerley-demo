@@ -15,38 +15,31 @@ export interface DemoUser {
 const demoUsers: DemoUser[] = [
   {
     id: 'owner-1',
-    name: 'Vince Cedrone',
+    name: 'Bruce Akerley',
     role: 'owner',
-    title: 'Business Owner',
-    description: 'Full admin access • Approvals • T&M • Time & Expenses'
+    title: 'Owner',
+    description: 'Full admin access • Approvals • Billing milestones • All features'
   },
   {
-    id: 'pm-1',
-    name: 'Sarah Johnson',
-    role: 'pm',
+    id: 'office-manager-1',
+    name: 'Lesley Shaw',
+    role: 'office_manager',
+    title: 'Office Manager',
+    description: 'Admin access • Approvals • Mark as billed • Archive projects'
+  },
+  {
+    id: 'project-manager-1',
+    name: 'Rich Frampton',
+    role: 'project_manager',
     title: 'Project Manager',
-    description: 'Approvals • T&M • Time & Expenses'
+    description: 'Approvals • T&M • Crew time • Billing milestones • Fieldwire'
   },
   {
-    id: 'foreman-1',
-    name: 'Mike Rodriguez',
-    role: 'foreman',
-    title: 'Foreman',
-    description: 'T&M • Crew Time Entry • Own Time & Expenses'
-  },
-  {
-    id: 'crew-1',
-    name: 'David Chen',
-    role: 'crew',
-    title: 'Crew Member',
-    description: 'Own Time & Expenses'
-  },
-  {
-    id: 'contractor-1',
-    name: 'Lisa Martinez',
-    role: 'contractor',
-    title: 'Independent Contractor',
-    description: 'Own Time & Expenses'
+    id: 'field-staff-1',
+    name: 'John Smith',
+    role: 'field_staff',
+    title: 'Field Staff',
+    description: 'Own time & expenses • T&M • View projects • Fieldwire links'
   }
 ];
 
@@ -58,8 +51,6 @@ export default function RoleSelectionModal() {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  console.log('RoleSelectionModal render, showRoleModal:', showRoleModal);
 
   // Handle ESC key
   useEffect(() => {
@@ -124,13 +115,14 @@ export default function RoleSelectionModal() {
 
               {/* Screen content */}
               <div className="relative h-full w-full overflow-hidden bg-gray-50">
-                {/* Header - matches mobile app style */}
-                <div className="bg-black text-white px-6 pt-10 pb-4 sticky top-0 z-40">
-                  <div className="flex items-center gap-3">
-                    <div className="flex-1 min-w-0">
-                      <h1 className="text-xl font-bold">Select Your Role</h1>
-                      <p className="text-sm text-gray-300">Demo Mode</p>
-                    </div>
+                {/* Header - Akerley brand style */}
+                <div className="bg-[#1e3a5f] text-white px-6 pt-10 pb-4 sticky top-0 z-40">
+                  <div className="flex items-center justify-center">
+                    <img 
+                      src="/akerley-logo.png" 
+                      alt="Akerley Technologies" 
+                      className="h-10 brightness-0 invert"
+                    />
                   </div>
                 </div>
 
@@ -149,7 +141,7 @@ export default function RoleSelectionModal() {
                 onClick={() => setSelectedUser(user.id)}
                 className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
                   selectedUser === user.id
-                    ? 'border-blue-600 bg-blue-50'
+                    ? 'border-[#ea580c] bg-orange-50'
                     : 'border-gray-200 bg-white hover:border-gray-300'
                 }`}
               >
@@ -158,7 +150,7 @@ export default function RoleSelectionModal() {
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-semibold text-gray-900">{user.name}</h3>
                       {selectedUser === user.id && (
-                        <div className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
+                        <div className="w-5 h-5 bg-[#ea580c] rounded-full flex items-center justify-center">
                           <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                           </svg>
@@ -177,9 +169,9 @@ export default function RoleSelectionModal() {
           <button
             onClick={handleSelect}
             disabled={!selectedUser}
-            className="w-full bg-black text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed mb-6"
+            className="w-full bg-[#ea580c] text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-[#c2410c] transition-colors mb-6"
           >
-            Sign In
+            Sign in
           </button>
 
           <p className="text-xs text-gray-500 text-center mb-8">

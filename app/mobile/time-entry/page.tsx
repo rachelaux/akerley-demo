@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { mockEmployees, mockJobs, getEmployeeName, getJobNumber } from '@/lib/mockData';
+import { mockEmployees, mockJobs, getJobNumber } from '@/lib/mockData';
 import { getCurrentUserRole, getCurrentUserName, getCurrentUserId, getRolePermissions } from '@/lib/rolePermissions';
 import MobileHeader from '@/components/MobileHeader';
 import MobileNav from '@/components/MobileNav';
@@ -36,18 +36,20 @@ export default function MobileTimeEntry() {
         canSubmitCrewTime: perms.canSubmitCrewTime,
       });
 
-      // For crew/contractor, pre-fill their own ID
-      if ((role === 'crew' || role === 'contractor') && id) {
+      // For field staff, pre-fill their own ID
+      if (role === 'field_staff' && id) {
         setCrewEntries([{ employeeId: id, hours: 8 }]);
       }
     }
   }, []);
 
-  const foremen = mockEmployees.filter(e => e.role === 'foreman');
-  const contractors = mockEmployees.filter(e => e.role === 'contractor' || e.role === 'foreman');
+  // Get team members for crew time entry
+  const teamMembers = mockEmployees.filter(e => 
+    e.role === 'project_manager' || e.role === 'field_staff'
+  );
 
-  // For crew/contractor view, they can only enter their own time
-  const isSimplifiedView = userRole === 'crew' || userRole === 'contractor';
+  // For field staff view, they can only enter their own time
+  const isSimplifiedView = userRole === 'field_staff';
 
   const addCrewMember = () => {
     setCrewEntries([...crewEntries, { employeeId: '', hours: 8 }]);
@@ -77,8 +79,8 @@ export default function MobileTimeEntry() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold mb-2">Time Entry Submitted</h2>
-          <p className="text-gray-600">Sent to project manager for approval</p>
+          <h2 className="text-xl font-semibold mb-2">Time entry submitted</h2>
+          <p className="text-gray-600">Sent for approval</p>
         </div>
       </div>
     );
@@ -99,10 +101,10 @@ export default function MobileTimeEntry() {
           <select
             value={selectedJob}
             onChange={(e) => setSelectedJob(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
           >
             <option value="">Select a job</option>
-            {mockJobs.filter(j => j.status === 'active').map(job => (
+            {mockJobs.filter(j => j.status === 'active' && j.billingStatus !== 'archived').map(job => (
               <option key={job.id} value={job.id}>
                 {getJobNumber(job.id)} - {job.name}
               </option>
@@ -119,22 +121,22 @@ export default function MobileTimeEntry() {
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
           />
         </div>
 
-        {/* Hours Entry - Simplified for Crew/Contractor, Full for Foreman/PM/Owner */}
+        {/* Hours Entry - Simplified for Field Staff, Full for PM/Owner */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
           {isSimplifiedView ? (
-            // Simplified view for crew/contractor - no name selection
+            // Simplified view for field staff - no name selection
             <>
-              <h2 className="text-lg font-semibold mb-4">My Hours</h2>
-              <div className="mb-4 p-4 bg-blue-50 rounded-lg">
+              <h2 className="text-lg font-semibold mb-4">My hours</h2>
+              <div className="mb-4 p-4 bg-orange-50 rounded-lg border border-orange-100">
                 <p className="text-sm font-medium text-gray-700 mb-1">Submitting for:</p>
                 <p className="text-base font-semibold text-gray-900">{userName}</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Hours Worked</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Hours worked</label>
                 <div className="flex gap-2">
                   <input
                     type="number"
@@ -143,7 +145,7 @@ export default function MobileTimeEntry() {
                     max="24"
                     value={crewEntries[0]?.hours || 8}
                     onChange={(e) => updateCrewEntry(0, 'hours', parseFloat(e.target.value) || 0)}
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg text-2xl font-semibold text-center focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg text-2xl font-semibold text-center focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                   <VoiceInput
                     onTranscript={(text) => {
@@ -160,15 +162,15 @@ export default function MobileTimeEntry() {
               </div>
             </>
           ) : (
-            // Full view for foreman/PM/owner - can enter for multiple crew members
+            // Full view for PM/owner - can enter for multiple team members
             <>
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-semibold">Crew Hours</h2>
+                <h2 className="text-lg font-semibold">Team hours</h2>
                 <button
                   onClick={addCrewMember}
-                  className="text-blue-600 text-sm font-medium"
+                  className="text-[#ea580c] text-sm font-medium"
                 >
-                  + Add Person
+                  + Add person
                 </button>
               </div>
 
@@ -191,10 +193,10 @@ export default function MobileTimeEntry() {
                   <select
                     value={entry.employeeId}
                     onChange={(e) => updateCrewEntry(index, 'employeeId', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   >
-                    <option value="">Select employee</option>
-                    {contractors.map(emp => (
+                    <option value="">Select team member</option>
+                    {teamMembers.map(emp => (
                       <option key={emp.id} value={emp.id}>
                         {emp.name}
                       </option>
@@ -202,7 +204,7 @@ export default function MobileTimeEntry() {
                   </select>
 
                   <div>
-                    <label className="block text-sm text-gray-600 mb-2">Hours Worked</label>
+                    <label className="block text-sm text-gray-600 mb-2">Hours worked</label>
                     <div className="flex gap-2">
                       <input
                         type="number"
@@ -211,7 +213,7 @@ export default function MobileTimeEntry() {
                         max="24"
                         value={entry.hours}
                         onChange={(e) => updateCrewEntry(index, 'hours', parseFloat(e.target.value) || 0)}
-                        className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                        className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                       />
                       <VoiceInput
                         onTranscript={(text) => {
@@ -229,7 +231,7 @@ export default function MobileTimeEntry() {
 
               <div className="mt-4 pt-4 border-t border-gray-200">
                 <div className="flex justify-between items-center text-lg font-semibold">
-                  <span>Total Hours</span>
+                  <span>Total hours</span>
                   <span>{crewEntries.reduce((sum, e) => sum + (e.hours || 0), 0)}</span>
                 </div>
               </div>
@@ -241,13 +243,13 @@ export default function MobileTimeEntry() {
         <button
           onClick={handleSubmit}
           disabled={!selectedJob || crewEntries.some(e => !e.employeeId)}
-          className="w-full bg-black text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
+          className="w-full bg-[#ea580c] text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-[#c2410c] transition-colors"
         >
-          Submit for Approval
+          Submit for approval
         </button>
 
         <p className="text-center text-sm text-gray-500 mt-4">
-          Entries will be reviewed by your project manager
+          Entries will be reviewed and approved
         </p>
       </div>
         </div>

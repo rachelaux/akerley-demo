@@ -24,41 +24,41 @@ const mockPendingItems: PendingItem[] = [
   {
     id: '1',
     type: 'time',
-    job: 'job-1',
-    submittedBy: 'Mike Rodriguez',
+    job: 'j1',
+    submittedBy: 'Rich Frampton',
     date: '2024-01-15',
     hours: 16,
-    description: 'Crew time entry: 2 workers @ 8 hours',
+    description: 'Team time entry: 2 workers @ 8 hours',
     status: 'pending',
   },
   {
     id: '2',
     type: 'expense',
-    job: 'job-1',
-    submittedBy: 'David Chen',
+    job: 'j1',
+    submittedBy: 'John Smith',
     date: '2024-01-15',
     amount: 85.50,
-    description: 'Materials pickup - Home Depot',
+    description: 'CAT6 cables - Home Depot',
     status: 'pending',
   },
   {
     id: '3',
     type: 'tm',
-    job: 'job-2',
-    submittedBy: 'Mike Rodriguez',
+    job: 'j2',
+    submittedBy: 'Rich Frampton',
     date: '2024-01-14',
     amount: 1250.00,
-    description: 'Emergency electrical repair - signed by site manager',
+    description: 'Additional nurse call stations - signed by facilities manager',
     status: 'pending',
   },
   {
     id: '4',
     type: 'time',
-    job: 'job-2',
-    submittedBy: 'Lisa Martinez',
+    job: 'j2',
+    submittedBy: 'John Smith',
     date: '2024-01-14',
     hours: 8.5,
-    description: 'Contractor time entry',
+    description: 'Field staff time entry',
     status: 'pending',
   },
 ];
@@ -74,8 +74,8 @@ export default function MobileApprovals() {
     if (role) {
       const perms = getRolePermissions(role);
       if (!perms.canViewApprovals) {
-        // No access - redirect to time entry
-        router.push('/mobile/time-entry');
+        // No access - redirect to projects
+        router.push('/mobile/projects');
       } else {
         setHasAccess(true);
       }
@@ -132,9 +132,9 @@ export default function MobileApprovals() {
 
   const getTypeLabel = (type: string) => {
     switch (type) {
-      case 'time': return 'Time Entry';
+      case 'time': return 'Time entry';
       case 'expense': return 'Expense';
-      case 'tm': return 'T&M Ticket';
+      case 'tm': return 'T&M ticket';
       default: return type;
     }
   };
@@ -152,7 +152,7 @@ export default function MobileApprovals() {
     return (
       <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-[#ea580c] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Loading...</p>
         </div>
       </div>
@@ -172,7 +172,7 @@ export default function MobileApprovals() {
                 onClick={() => setFilter('all')}
                 className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
                   filter === 'all'
-                    ? 'bg-black text-white'
+                    ? 'bg-[#1e3a5f] text-white'
                     : 'bg-white text-gray-700 border border-gray-300'
                 }`}
               >
@@ -182,7 +182,7 @@ export default function MobileApprovals() {
                 onClick={() => setFilter('time')}
                 className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
                   filter === 'time'
-                    ? 'bg-black text-white'
+                    ? 'bg-[#1e3a5f] text-white'
                     : 'bg-white text-gray-700 border border-gray-300'
                 }`}
               >
@@ -192,7 +192,7 @@ export default function MobileApprovals() {
                 onClick={() => setFilter('expense')}
                 className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
                   filter === 'expense'
-                    ? 'bg-black text-white'
+                    ? 'bg-[#1e3a5f] text-white'
                     : 'bg-white text-gray-700 border border-gray-300'
                 }`}
               >
@@ -202,7 +202,7 @@ export default function MobileApprovals() {
                 onClick={() => setFilter('tm')}
                 className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
                   filter === 'tm'
-                    ? 'bg-black text-white'
+                    ? 'bg-[#1e3a5f] text-white'
                     : 'bg-white text-gray-700 border border-gray-300'
                 }`}
               >
@@ -218,7 +218,7 @@ export default function MobileApprovals() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">All Caught Up!</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">All caught up!</h3>
                 <p className="text-sm text-gray-600">No pending {filter === 'all' ? 'items' : getTypeLabel(filter).toLowerCase()} to review</p>
               </div>
             ) : (
@@ -246,7 +246,7 @@ export default function MobileApprovals() {
                     <div className="space-y-2 mb-4">
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">Job:</span>
-                        <span className="font-medium text-gray-900">{getJobName(item.job)}</span>
+                        <span className="font-medium text-gray-900 text-right truncate max-w-[60%]">{getJobName(item.job)}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">Submitted by:</span>
@@ -280,7 +280,7 @@ export default function MobileApprovals() {
                       </button>
                       <button
                         onClick={() => handleApprove(item.id)}
-                        className="flex-1 px-4 py-2 bg-black text-white rounded-lg font-medium hover:bg-gray-800 transition-colors"
+                        className="flex-1 px-4 py-2 bg-[#ea580c] text-white rounded-lg font-medium hover:bg-[#c2410c] transition-colors"
                       >
                         Approve
                       </button>

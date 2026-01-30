@@ -20,7 +20,7 @@ export default function NewJob() {
   const [overhead, setOverhead] = useState('');
   const [markup, setMarkup] = useState('');
 
-  // Spectra Info
+  // Akerley Info
   const [projectManager, setProjectManager] = useState('');
   const [bidNumber, setBidNumber] = useState('');
   const [estimator, setEstimator] = useState('');
@@ -83,7 +83,7 @@ export default function NewJob() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold mb-2">Job Created Successfully</h2>
+          <h2 className="text-xl font-semibold mb-2">Job created successfully</h2>
           <p className="text-gray-600">Redirecting to dashboard...</p>
         </div>
       </div>
@@ -93,10 +93,10 @@ export default function NewJob() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-black text-white px-8 py-6">
+      <div className="bg-[#1e3a5f] text-white px-8 py-6">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-2xl font-bold">Create New Job</h1>
-          <p className="text-gray-300 mt-1">Spectra Electrical Construction</p>
+          <h1 className="text-2xl font-bold">Create new job</h1>
+          <p className="text-blue-200 mt-1">Akerley Technologies</p>
         </div>
       </div>
 
@@ -104,12 +104,12 @@ export default function NewJob() {
         <div className="mb-6">
           <Link
             href="/dashboard"
-            className="inline-flex items-center text-sm text-gray-600 hover:text-black"
+            className="inline-flex items-center text-sm text-gray-600 hover:text-[#1e3a5f]"
           >
             <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            Back to Dashboard
+            Back to dashboard
           </Link>
         </div>
 
@@ -119,25 +119,25 @@ export default function NewJob() {
         <form onSubmit={handleSubmit}>
           {/* Job Information Section */}
           <div className="bg-white rounded-lg shadow-sm p-8 mb-6">
-            <h2 className="text-xl font-bold mb-6 pb-3 border-b border-gray-200">Job Information</h2>
+            <h2 className="text-xl font-bold mb-6 pb-3 border-b border-gray-200">Job information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Job Number <span className="text-red-500">*</span>
+                  Job number <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={jobNumber}
                   onChange={(e) => setJobNumber(e.target.value)}
-                  placeholder="SP-2024-XXX"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="AT-2024-XXX"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Job Name <span className="text-red-500">*</span>
+                  Job name <span className="text-red-500">*</span>
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -146,40 +146,40 @@ export default function NewJob() {
                     value={jobName}
                     onChange={(e) => setJobName(e.target.value)}
                     placeholder="Project name"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Start Date <span className="text-red-500">*</span>
+                  Start date <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="date"
                   required
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Completion Deadline <span className="text-red-500">*</span>
+                  Completion deadline <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="date"
                   required
                   value={completionDeadline}
                   onChange={(e) => setCompletionDeadline(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Site Address <span className="text-red-500">*</span>
+                  Site address <span className="text-red-500">*</span>
                 </label>
                 <div className="flex gap-2">
                   <textarea
@@ -188,14 +188,14 @@ export default function NewJob() {
                     onChange={(e) => setSiteAddress(e.target.value)}
                     rows={2}
                     placeholder="Full site address"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c] resize-none"
                   />
                 </div>
               </div>
 
               <div className="md:col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Billing Address
+                  Billing address
                 </label>
                 <div className="flex gap-2">
                   <textarea
@@ -203,7 +203,7 @@ export default function NewJob() {
                     onChange={(e) => setBillingAddress(e.target.value)}
                     rows={2}
                     placeholder="Billing address (if different from site)"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c] resize-none"
                   />
                 </div>
               </div>
@@ -218,7 +218,7 @@ export default function NewJob() {
                   value={overhead}
                   onChange={(e) => setOverhead(e.target.value)}
                   placeholder="0.00"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
@@ -232,7 +232,7 @@ export default function NewJob() {
                   value={markup}
                   onChange={(e) => setMarkup(e.target.value)}
                   placeholder="0.00"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
             </div>
@@ -244,23 +244,23 @@ export default function NewJob() {
             </div>
           </div>
 
-          {/* Spectra Info Section */}
+          {/* Akerley Info Section */}
           <div className="bg-white rounded-lg shadow-sm p-8 mb-6">
-            <h2 className="text-xl font-bold mb-6 pb-3 border-b border-gray-200">Spectra Info</h2>
+            <h2 className="text-xl font-bold mb-6 pb-3 border-b border-gray-200">Akerley info</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Project Manager <span className="text-red-500">*</span>
+                  Project manager <span className="text-red-500">*</span>
                 </label>
                 <select
                   required
                   value={projectManager}
                   onChange={(e) => setProjectManager(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 >
                   <option value="">Select PM</option>
-                  <option value="Lisa Brown">Lisa Brown</option>
-                  <option value="Robert Miller">Robert Miller</option>
+                  <option value="Bruce Akerley">Bruce Akerley</option>
+                  <option value="Rich Frampton">Rich Frampton</option>
                 </select>
               </div>
 
@@ -273,55 +273,55 @@ export default function NewJob() {
                   value={estimator}
                   onChange={(e) => setEstimator(e.target.value)}
                   placeholder="Estimator name"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Bid Number
+                  Bid number
                 </label>
                 <input
                   type="text"
                   value={bidNumber}
                   onChange={(e) => setBidNumber(e.target.value)}
                   placeholder="Bid #"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Date Awarded
+                  Date awarded
                 </label>
                 <input
                   type="date"
                   value={dateAwarded}
                   onChange={(e) => setDateAwarded(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Job Status <span className="text-red-500">*</span>
+                  Job status <span className="text-red-500">*</span>
                 </label>
                 <select
                   required
                   value={jobStatus}
                   onChange={(e) => setJobStatus(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 >
-                  <option value="">Select Status</option>
+                  <option value="">Select status</option>
                   <option value="active">Active</option>
-                  <option value="on-hold">On Hold</option>
+                  <option value="on-hold">On hold</option>
                   <option value="completed">Completed</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Project Bid Amount <span className="text-red-500">*</span>
+                  Project bid amount <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">$</span>
@@ -332,14 +332,14 @@ export default function NewJob() {
                     value={projectBidAmt}
                     onChange={(e) => setProjectBidAmt(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  DB Material & Tools Amount
+                  DB material & tools amount
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">$</span>
@@ -349,14 +349,14 @@ export default function NewJob() {
                     value={dbMaterialToolsAmt}
                     onChange={(e) => setDbMaterialToolsAmt(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Labor Amount
+                  Labor amount
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">$</span>
@@ -366,14 +366,14 @@ export default function NewJob() {
                     value={laborAmt}
                     onChange={(e) => setLaborAmt(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Quoted Material & Subs Amount
+                  Quoted material & subs amount
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">$</span>
@@ -383,14 +383,14 @@ export default function NewJob() {
                     value={quotedMaterialSubsAmt}
                     onChange={(e) => setQuotedMaterialSubsAmt(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Rental Amount
+                  Rental amount
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">$</span>
@@ -400,14 +400,14 @@ export default function NewJob() {
                     value={rentalAmt}
                     onChange={(e) => setRentalAmt(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  General Ex & Equipment Amount
+                  General Ex & equipment amount
                 </label>
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">$</span>
@@ -417,7 +417,7 @@ export default function NewJob() {
                     value={generalExEquiptAmt}
                     onChange={(e) => setGeneralExEquiptAmt(e.target.value)}
                     placeholder="0.00"
-                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
@@ -426,7 +426,7 @@ export default function NewJob() {
 
           {/* Customer / GC Info Section */}
           <div className="bg-white rounded-lg shadow-sm p-8 mb-6">
-            <h2 className="text-xl font-bold mb-6 pb-3 border-b border-gray-200">Customer / General Contractor Info</h2>
+            <h2 className="text-xl font-bold mb-6 pb-3 border-b border-gray-200">Customer / general contractor info</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -439,14 +439,14 @@ export default function NewJob() {
                     value={customer}
                     onChange={(e) => setCustomer(e.target.value)}
                     placeholder="Customer name"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Customer Contact
+                  Customer contact
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -454,40 +454,40 @@ export default function NewJob() {
                     value={customerContact}
                     onChange={(e) => setCustomerContact(e.target.value)}
                     placeholder="Contact name"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Customer PO Number
+                  Customer PO number
                 </label>
                 <input
                   type="text"
                   value={customerPO}
                   onChange={(e) => setCustomerPO(e.target.value)}
                   placeholder="PO #"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Customer Contact #
+                  Customer contact #
                 </label>
                 <input
                   type="tel"
                   value={customerContactNum}
                   onChange={(e) => setCustomerContactNum(e.target.value)}
                   placeholder="(XXX) XXX-XXXX"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  General Contractor
+                  General contractor
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -495,40 +495,40 @@ export default function NewJob() {
                     value={generalContractor}
                     onChange={(e) => setGeneralContractor(e.target.value)}
                     placeholder="GC company name"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  GC Job Number
+                  GC job number
                 </label>
                 <input
                   type="text"
                   value={gcJobNumber}
                   onChange={(e) => setGcJobNumber(e.target.value)}
                   placeholder="GC Job #"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  GC Office Phone
+                  GC office phone
                 </label>
                 <input
                   type="tel"
                   value={gcOfficePhone}
                   onChange={(e) => setGcOfficePhone(e.target.value)}
                   placeholder="(XXX) XXX-XXXX"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  GC Project Manager
+                  GC project manager
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -536,27 +536,27 @@ export default function NewJob() {
                     value={gcPM}
                     onChange={(e) => setGcPM(e.target.value)}
                     placeholder="PM name"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  GC PM Cell #
+                  GC PM cell #
                 </label>
                 <input
                   type="tel"
                   value={gcPMCell}
                   onChange={(e) => setGcPMCell(e.target.value)}
                   placeholder="(XXX) XXX-XXXX"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  GC Superintendent
+                  GC superintendent
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -564,21 +564,21 @@ export default function NewJob() {
                     value={gcSuper}
                     onChange={(e) => setGcSuper(e.target.value)}
                     placeholder="Superintendent name"
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                   />
                 </div>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  GC Superintendent Cell #
+                  GC superintendent cell #
                 </label>
                 <input
                   type="tel"
                   value={gcSuperCell}
                   onChange={(e) => setGcSuperCell(e.target.value)}
                   placeholder="(XXX) XXX-XXXX"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
               </div>
             </div>
@@ -594,9 +594,9 @@ export default function NewJob() {
             </Link>
             <button
               type="submit"
-              className="flex-1 px-6 py-4 bg-black text-white rounded-lg font-semibold hover:bg-gray-800 transition-colors"
+              className="flex-1 px-6 py-4 bg-[#ea580c] text-white rounded-lg font-semibold hover:bg-[#c2410c] transition-colors"
             >
-              Create Job
+              Create job
             </button>
           </div>
         </form>

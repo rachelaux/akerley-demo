@@ -2,21 +2,38 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #000000;
-  --primary: #1a1a1a;
-  --secondary: #4a4a4a;
-  --accent: #0066cc;
+  --foreground: #1a1a2e;
+  
+  /* Akerley Technologies Brand Colors */
+  --primary: #ea580c;        /* Orange 600 - Primary brand */
+  --primary-hover: #c2410c;  /* Orange 700 - Darker orange for hover */
+  --primary-light: #fed7aa;  /* Orange 200 - Light orange for backgrounds */
+  
+  --secondary: #1e3a5f;      /* Navy - Secondary brand */
+  --secondary-hover: #15293f; /* Darker navy for hover */
+  --secondary-light: #dbeafe; /* Light blue for accents */
+  
+  --accent: #ea580c;         /* Orange as accent */
   --border: #e5e5e5;
   --success: #10b981;
   --warning: #f59e0b;
   --error: #ef4444;
+  
+  /* Text colors */
+  --text-primary: #1a1a2e;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
   --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-light: var(--secondary-light);
   --color-accent: var(--accent);
   --color-border: var(--border);
   --color-success: var(--success);
@@ -44,4 +61,23 @@ html, body {
 .phone-content {
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+/* Akerley brand button styles */
+.btn-primary {
+  background-color: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--secondary);
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: var(--secondary-hover);
 }

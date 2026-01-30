@@ -3,7 +3,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 
-export type UserRole = 'owner' | 'pm' | 'foreman' | 'crew' | 'contractor';
+export type UserRole = 'owner' | 'office_manager' | 'project_manager' | 'field_staff';
 export type ViewMode = 'mobile' | 'desktop' | null;
 
 interface DemoContextValue {

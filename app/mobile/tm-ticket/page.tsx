@@ -112,8 +112,8 @@ export default function MobileTMTicket() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold mb-2">T&M Ticket Submitted</h2>
-          <p className="text-gray-600">Sent to stakeholders</p>
+          <h2 className="text-xl font-semibold mb-2">T&M ticket submitted</h2>
+          <p className="text-gray-600">Sent for approval</p>
           <button
             onClick={() => {
               setSubmitted(false);
@@ -125,9 +125,9 @@ export default function MobileTMTicket() {
               setSignature('');
               clearSignature();
             }}
-            className="mt-6 px-6 py-2 bg-black text-white rounded-lg"
+            className="mt-6 px-6 py-2 bg-[#ea580c] text-white rounded-lg hover:bg-[#c2410c] transition-colors"
           >
-            Create Another
+            Create another
           </button>
         </div>
       </div>
@@ -143,20 +143,20 @@ export default function MobileTMTicket() {
       {/* Progress Indicator */}
       <div className="bg-white border-b border-gray-200 px-6 py-4">
         <div className="flex items-center justify-between max-w-2xl mx-auto">
-          <div className={`flex-1 ${step >= 1 ? 'text-black' : 'text-gray-400'}`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1 ${step >= 1 ? 'bg-black text-white' : 'bg-gray-200'}`}>
+          <div className={`flex-1 ${step >= 1 ? 'text-[#1e3a5f]' : 'text-gray-400'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1 ${step >= 1 ? 'bg-[#1e3a5f] text-white' : 'bg-gray-200'}`}>
               1
             </div>
             <p className="text-xs text-center">Details</p>
           </div>
-          <div className={`flex-1 ${step >= 2 ? 'text-black' : 'text-gray-400'}`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1 ${step >= 2 ? 'bg-black text-white' : 'bg-gray-200'}`}>
+          <div className={`flex-1 ${step >= 2 ? 'text-[#1e3a5f]' : 'text-gray-400'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1 ${step >= 2 ? 'bg-[#1e3a5f] text-white' : 'bg-gray-200'}`}>
               2
             </div>
             <p className="text-xs text-center">Materials</p>
           </div>
-          <div className={`flex-1 ${step >= 3 ? 'text-black' : 'text-gray-400'}`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1 ${step >= 3 ? 'bg-black text-white' : 'bg-gray-200'}`}>
+          <div className={`flex-1 ${step >= 3 ? 'text-[#1e3a5f]' : 'text-gray-400'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-1 ${step >= 3 ? 'bg-[#1e3a5f] text-white' : 'bg-gray-200'}`}>
               3
             </div>
             <p className="text-xs text-center">Signature</p>
@@ -173,10 +173,10 @@ export default function MobileTMTicket() {
               <select
                 value={selectedJob}
                 onChange={(e) => setSelectedJob(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
               >
                 <option value="">Select a job</option>
-                {mockJobs.filter(j => j.status === 'active' && j.type === 'T&M').map(job => (
+                {mockJobs.filter(j => j.status === 'active' && j.type === 'T&M' && j.billingStatus !== 'archived').map(job => (
                   <option key={job.id} value={job.id}>
                     {getJobNumber(job.id)} - {job.name}
                   </option>
@@ -190,12 +190,12 @@ export default function MobileTMTicket() {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
               />
             </div>
 
             <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">Labor Hours</label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Labor hours</label>
               <div className="flex gap-2">
                 <input
                   type="number"
@@ -203,7 +203,7 @@ export default function MobileTMTicket() {
                   min="0"
                   value={laborHours}
                   onChange={(e) => setLaborHours(e.target.value)}
-                  className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
                 <VoiceInput
                   onTranscript={(text) => {
@@ -225,7 +225,7 @@ export default function MobileTMTicket() {
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Description of work performed"
                   rows={4}
-                  className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                  className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c] resize-none"
                 />
                 <VoiceInput
                   onTranscript={(text) => {
@@ -240,7 +240,7 @@ export default function MobileTMTicket() {
             <button
               onClick={() => setStep(2)}
               disabled={!selectedJob}
-              className="w-full bg-black text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="w-full bg-[#ea580c] text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-[#c2410c] transition-colors"
             >
               Next: Materials
             </button>
@@ -252,9 +252,9 @@ export default function MobileTMTicket() {
           <>
             <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
               <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-semibold">Materials Used</h2>
-                <button onClick={addMaterial} className="text-blue-600 text-sm font-medium">
-                  + Add Material
+                <h2 className="text-lg font-semibold">Materials used</h2>
+                <button onClick={addMaterial} className="text-[#ea580c] text-sm font-medium">
+                  + Add material
                 </button>
               </div>
 
@@ -280,7 +280,7 @@ export default function MobileTMTicket() {
                       value={material.item}
                       onChange={(e) => updateMaterial(index, 'item', e.target.value)}
                       placeholder="Item description"
-                      className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                     />
                     <VoiceInput
                       onTranscript={(text) => {
@@ -299,7 +299,7 @@ export default function MobileTMTicket() {
                           min="1"
                           value={material.quantity}
                           onChange={(e) => updateMaterial(index, 'quantity', parseFloat(e.target.value) || 1)}
-                          className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                          className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                         />
                         <VoiceInput
                           onTranscript={(text) => {
@@ -313,7 +313,7 @@ export default function MobileTMTicket() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs text-gray-600 mb-2">Unit Cost</label>
+                      <label className="block text-xs text-gray-600 mb-2">Unit cost</label>
                       <div className="flex gap-1">
                         <div className="relative flex-1">
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
@@ -323,7 +323,7 @@ export default function MobileTMTicket() {
                             min="0"
                             value={material.cost}
                             onChange={(e) => updateMaterial(index, 'cost', parseFloat(e.target.value) || 0)}
-                            className="w-full pl-7 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            className="w-full pl-7 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                           />
                         </div>
                         <VoiceInput
@@ -349,7 +349,7 @@ export default function MobileTMTicket() {
 
               <div className="mt-4 pt-4 border-t border-gray-200">
                 <div className="flex justify-between items-center text-lg font-semibold">
-                  <span>Total Material Cost</span>
+                  <span>Total material cost</span>
                   <span>${totalMaterialCost.toFixed(2)}</span>
                 </div>
               </div>
@@ -364,7 +364,7 @@ export default function MobileTMTicket() {
               </button>
               <button
                 onClick={() => setStep(3)}
-                className="flex-1 bg-black text-white py-4 rounded-lg font-semibold"
+                className="flex-1 bg-[#ea580c] text-white py-4 rounded-lg font-semibold hover:bg-[#c2410c] transition-colors"
               >
                 Next: Signature
               </button>
@@ -377,7 +377,7 @@ export default function MobileTMTicket() {
           <>
             <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Supervisor Name
+                Supervisor name
               </label>
               <div className="flex gap-2">
                 <input
@@ -385,7 +385,7 @@ export default function MobileTMTicket() {
                   value={signedBy}
                   onChange={(e) => setSignedBy(e.target.value)}
                   placeholder="Full name and title"
-                  className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
                 />
                 <VoiceInput
                   onTranscript={(text) => {
@@ -421,7 +421,7 @@ export default function MobileTMTicket() {
                 onClick={clearSignature}
                 className="mt-2 text-sm text-red-600"
               >
-                Clear Signature
+                Clear signature
               </button>
             </div>
 
@@ -430,7 +430,7 @@ export default function MobileTMTicket() {
               <h3 className="font-semibold mb-3">Summary</h3>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Labor Hours:</span>
+                  <span className="text-gray-600">Labor hours:</span>
                   <span>{laborHours} hrs</span>
                 </div>
                 <div className="flex justify-between">
@@ -450,9 +450,9 @@ export default function MobileTMTicket() {
               <button
                 onClick={handleSubmit}
                 disabled={!signedBy || !signature}
-                className="flex-1 bg-black text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed"
+                className="flex-1 bg-[#ea580c] text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-[#c2410c] transition-colors"
               >
-                Submit Ticket
+                Submit ticket
               </button>
             </div>
           </>

@@ -2,14 +2,12 @@
 
 import { useState } from 'react';
 import { useDemoContext } from './DemoProvider';
-import Image from 'next/image';
 
 export default function DemoSelector() {
   const { setView, setShowRoleModal } = useDemoContext();
   const [hoveredCard, setHoveredCard] = useState<'mobile' | 'desktop' | null>(null);
 
   const handleMobileClick = () => {
-    console.log('Mobile button clicked, setting showRoleModal to true');
     setShowRoleModal(true);
   };
 
@@ -20,10 +18,14 @@ export default function DemoSelector() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Compact Header */}
-      <div className="bg-white border-b-2 border-gray-200 px-6 py-6">
+      <div className="bg-[#1e3a5f] border-b-2 border-[#15293f] px-6 py-6">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-center">
-            <img src="/logo.webp" alt="Spectra Electrical Construction" className="h-16" />
+            <img 
+              src="/akerley-logo.png" 
+              alt="Akerley Technologies" 
+              className="h-12"
+            />
           </div>
         </div>
       </div>
@@ -40,7 +42,7 @@ export default function DemoSelector() {
             onMouseLeave={() => setHoveredCard(null)}
           >
             {/* Preview Image Section - Smaller */}
-            <div className="relative h-48 bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center p-6">
+            <div className="relative h-48 bg-gradient-to-br from-[#ea580c] to-[#c2410c] flex items-center justify-center p-6">
               <svg className="w-20 h-20 opacity-90 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
               </svg>
@@ -50,35 +52,35 @@ export default function DemoSelector() {
             <div className="p-6">
               <h2 className="text-2xl font-bold mb-2">Mobile App</h2>
               <p className="text-gray-600 mb-4 text-sm">
-                For field teams, foremen, and contractors
+                For field teams and project managers
               </p>
 
               <div className="space-y-2 mb-6">
                 <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-[#ea580c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm">Time tracking for individuals and crews</span>
+                  <span className="text-sm">Time tracking and T&M tickets</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-[#ea580c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm">T&M tickets with signatures</span>
+                  <span className="text-sm">View projects and Fieldwire docs</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-[#ea580c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm">Expense tracking with receipt attachment</span>
+                  <span className="text-sm">Mark billing milestones from the field</span>
                 </div>
               </div>
 
               <button
                 onClick={handleMobileClick}
-                className="w-full bg-black text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2 shadow-lg"
+                className="w-full bg-[#ea580c] text-white py-3 rounded-lg font-semibold hover:bg-[#c2410c] transition-colors flex items-center justify-center gap-2 shadow-lg"
               >
-                <span>Enter Mobile Demo</span>
+                <span>Enter mobile demo</span>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
@@ -95,7 +97,7 @@ export default function DemoSelector() {
             onMouseLeave={() => setHoveredCard(null)}
           >
             {/* Preview Image Section - Smaller */}
-            <div className="relative h-48 bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center p-6">
+            <div className="relative h-48 bg-gradient-to-br from-[#1e3a5f] to-[#15293f] flex items-center justify-center p-6">
               <svg className="w-20 h-20 opacity-90 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
@@ -105,35 +107,35 @@ export default function DemoSelector() {
             <div className="p-6">
               <h2 className="text-2xl font-bold mb-2">Web Dashboard</h2>
               <p className="text-gray-600 mb-4 text-sm">
-                For the business owner and project managers
+                For office management and administration
               </p>
 
               <div className="space-y-2 mb-6">
                 <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-[#ea580c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm">Job dashboard & budget monitoring</span>
+                  <span className="text-sm">Job dashboard and budget monitoring</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-[#ea580c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                   <span className="text-sm">Approval workflows</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <svg className="w-5 h-5 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-[#ea580c] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
-                  <span className="text-sm">Smart voice forms</span>
+                  <span className="text-sm">Billing workflow and project archiving</span>
                 </div>
               </div>
 
               <button
                 onClick={handleDesktopClick}
-                className="w-full bg-black text-white py-3 rounded-lg font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2 shadow-lg"
+                className="w-full bg-[#1e3a5f] text-white py-3 rounded-lg font-semibold hover:bg-[#15293f] transition-colors flex items-center justify-center gap-2 shadow-lg"
               >
-                <span>Enter Desktop Demo</span>
+                <span>Enter desktop demo</span>
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                 </svg>
@@ -147,37 +149,37 @@ export default function DemoSelector() {
           <div className="grid md:grid-cols-3 gap-6 text-center">
             <div>
               <div className="flex items-center justify-center gap-2 mb-2">
-                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-[#ea580c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
-                <h4 className="font-semibold">Role-Based Access</h4>
+                <h4 className="font-semibold">Role-based access</h4>
               </div>
               <p className="text-xs text-gray-600">
-                Mobile features adapt by role: Owner, PM, Foreman, Crew, or Contractor
+                Features adapt by role: Owner, Office Manager, Project Manager, or Field Staff
               </p>
             </div>
 
             <div>
               <div className="flex items-center justify-center gap-2 mb-2">
-                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                <svg className="w-5 h-5 text-[#ea580c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                 </svg>
-                <h4 className="font-semibold">Easy Navigation</h4>
+                <h4 className="font-semibold">Billing handoffs</h4>
               </div>
               <p className="text-xs text-gray-600">
-                Return to this page anytime to switch between mobile and desktop views
+                Field-to-office coordination for 50% and final billing milestones
               </p>
             </div>
 
             <div>
               <div className="flex items-center justify-center gap-2 mb-2">
-                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                <svg className="w-5 h-5 text-[#ea580c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                 </svg>
-                <h4 className="font-semibold">Demo Data</h4>
+                <h4 className="font-semibold">Fieldwire integration</h4>
               </div>
               <p className="text-xs text-gray-600">
-                All data is simulated for demonstration purposes
+                Quick access to project documents from the mobile app
               </p>
             </div>
           </div>

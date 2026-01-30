@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { mockEmployees, mockTimeEntries, mockJobs, getJobName, getJobNumber } from '@/lib/mockData';
+import { mockEmployees, mockTimeEntries, getJobName, getJobNumber } from '@/lib/mockData';
+import { getRoleDisplayName } from '@/lib/rolePermissions';
 import Link from 'next/link';
 
 type TimeFilter = 'week' | 'month' | 'ytd';
@@ -39,7 +40,11 @@ export default function TimeTracking() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/dashboard">
-              <img src="/logo.webp" alt="Spectra Electrical Construction" className="h-12 cursor-pointer" />
+              <img 
+                src="/akerley-logo.png" 
+                alt="Akerley Technologies" 
+                className="h-10"
+              />
             </Link>
           </div>
           <div className="flex items-center gap-4">
@@ -59,7 +64,7 @@ export default function TimeTracking() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto py-8">
+      <div className="max-w-7xl mx-auto py-8 px-4">
         {/* Top Bar: Navigation + CTA */}
         <div className="flex items-center justify-between mb-8">
           {/* Top Navigation - Business-wide views */}
@@ -68,7 +73,7 @@ export default function TimeTracking() {
               href="/dashboard"
               className="text-base font-medium text-gray-500 hover:text-gray-900 pb-4 whitespace-nowrap"
             >
-              Jobs Overview
+              Jobs overview
             </Link>
             <Link
               href="/dashboard/approvals"
@@ -78,38 +83,38 @@ export default function TimeTracking() {
             </Link>
             <Link
               href="/dashboard/time-tracking"
-              className="text-base font-semibold border-b-2 border-black pb-4 whitespace-nowrap -mb-px"
+              className="text-base font-semibold border-b-2 border-[#ea580c] pb-4 whitespace-nowrap -mb-px text-[#1e3a5f]"
             >
-              Labor Analysis
+              Labor analysis
             </Link>
           </nav>
 
           {/* Primary CTA */}
           <Link
             href="/dashboard/new-job"
-            className="inline-flex items-center px-6 py-3 bg-black text-white rounded-lg font-bold hover:bg-gray-800 transition-colors shadow-lg"
+            className="inline-flex items-center px-6 py-3 bg-[#ea580c] text-white rounded-lg font-bold hover:bg-[#c2410c] transition-colors shadow-lg"
           >
             <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            New Job
+            New job
           </Link>
         </div>
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h3 className="text-sm font-medium text-gray-600 mb-2">Total Hours</h3>
+            <h3 className="text-sm font-medium text-gray-600 mb-2">Total hours</h3>
             <p className="text-3xl font-bold">{totalHours}</p>
             <p className="text-sm text-gray-500 mt-1">{employeeHours.length} employees</p>
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h3 className="text-sm font-medium text-gray-600 mb-2">Total Wages</h3>
+            <h3 className="text-sm font-medium text-gray-600 mb-2">Total wages</h3>
             <p className="text-3xl font-bold">${totalWages.toLocaleString()}</p>
             <p className="text-sm text-gray-500 mt-1">All tracked time</p>
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h3 className="text-sm font-medium text-gray-600 mb-2">Average Rate</h3>
+            <h3 className="text-sm font-medium text-gray-600 mb-2">Average rate</h3>
             <p className="text-3xl font-bold">${totalHours > 0 ? (totalWages / totalHours).toFixed(2) : '0.00'}</p>
             <p className="text-sm text-gray-500 mt-1">Per hour</p>
           </div>
@@ -122,26 +127,26 @@ export default function TimeTracking() {
               <button
                 onClick={() => setFilter('week')}
                 className={`text-sm whitespace-nowrap pb-3 -mb-px ${
-                  filter === 'week' ? 'font-semibold border-b-2 border-black' : 'font-medium text-gray-500 hover:text-gray-900'
+                  filter === 'week' ? 'font-semibold border-b-2 border-[#ea580c] text-[#1e3a5f]' : 'font-medium text-gray-500 hover:text-gray-900'
                 }`}
               >
-                This Week
+                This week
               </button>
               <button
                 onClick={() => setFilter('month')}
                 className={`text-sm whitespace-nowrap pb-3 -mb-px ${
-                  filter === 'month' ? 'font-semibold border-b-2 border-black' : 'font-medium text-gray-500 hover:text-gray-900'
+                  filter === 'month' ? 'font-semibold border-b-2 border-[#ea580c] text-[#1e3a5f]' : 'font-medium text-gray-500 hover:text-gray-900'
                 }`}
               >
-                This Month
+                This month
               </button>
               <button
                 onClick={() => setFilter('ytd')}
                 className={`text-sm whitespace-nowrap pb-3 -mb-px ${
-                  filter === 'ytd' ? 'font-semibold border-b-2 border-black' : 'font-medium text-gray-500 hover:text-gray-900'
+                  filter === 'ytd' ? 'font-semibold border-b-2 border-[#ea580c] text-[#1e3a5f]' : 'font-medium text-gray-500 hover:text-gray-900'
                 }`}
               >
-                Year to Date
+                Year to date
               </button>
             </nav>
 
@@ -149,12 +154,12 @@ export default function TimeTracking() {
               <select
                 value={selectedEmployee}
                 onChange={(e) => setSelectedEmployee(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
               >
-                <option value="all">All Employees</option>
+                <option value="all">All employees</option>
                 {mockEmployees.map(emp => (
                   <option key={emp.id} value={emp.id}>
-                    {emp.name} ({emp.role})
+                    {emp.name} ({getRoleDisplayName(emp.role)})
                   </option>
                 ))}
               </select>
@@ -164,7 +169,7 @@ export default function TimeTracking() {
 
         {/* Employee Summary Table */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <h2 className="text-lg font-semibold mb-4">Employee Summary</h2>
+          <h2 className="text-lg font-semibold mb-4">Employee summary</h2>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -174,14 +179,14 @@ export default function TimeTracking() {
                   <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Rate</th>
                   <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Hours</th>
                   <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Entries</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Total Wages</th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Total wages</th>
                 </tr>
               </thead>
               <tbody>
                 {employeeHours.map(emp => (
                   <tr key={emp.id} className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="py-3 px-4 font-medium">{emp.name}</td>
-                    <td className="py-3 px-4 capitalize">{emp.role}</td>
+                    <td className="py-3 px-4">{getRoleDisplayName(emp.role)}</td>
                     <td className="py-3 px-4">${emp.hourlyRate}/hr</td>
                     <td className="py-3 px-4 font-semibold">{emp.totalHours} hrs</td>
                     <td className="py-3 px-4">{emp.entries}</td>
@@ -201,7 +206,7 @@ export default function TimeTracking() {
 
         {/* Time Entries Detail */}
         <div className="bg-white rounded-lg shadow-sm p-6">
-          <h2 className="text-lg font-semibold mb-4">Recent Time Entries</h2>
+          <h2 className="text-lg font-semibold mb-4">Recent time entries</h2>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
@@ -225,7 +230,7 @@ export default function TimeTracking() {
                       <td className="py-3 px-4">
                         <div>
                           <p className="font-medium">{employee?.name}</p>
-                          <p className="text-xs text-gray-500 capitalize">{employee?.role}</p>
+                          <p className="text-xs text-gray-500">{employee?.role && getRoleDisplayName(employee.role)}</p>
                         </div>
                       </td>
                       <td className="py-3 px-4">

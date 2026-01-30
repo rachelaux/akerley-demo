@@ -12,8 +12,8 @@ export default function MobilePage() {
     const role = getCurrentUserRole();
 
     if (role) {
-      // User has role, redirect to time entry
-      router.push('/mobile/time-entry');
+      // User has role, redirect to projects (new default)
+      router.push('/mobile/projects');
     } else {
       // No role, redirect back to homepage for role selection
       router.push('/');
@@ -23,7 +23,7 @@ export default function MobilePage() {
   return (
     <div style={{
       minHeight: '100vh',
-      backgroundColor: '#2563eb',
+      backgroundColor: '#1e3a5f',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -39,7 +39,7 @@ export default function MobilePage() {
         width: '100%'
       }}>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#111827', marginBottom: '1rem' }}>
-          Spectra Mobile
+          Akerley Technologies
         </h1>
         <p style={{ color: '#4b5563', marginBottom: '1rem' }}>
           Loading...

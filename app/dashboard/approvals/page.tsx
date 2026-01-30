@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobName, getJobNumber } from '@/lib/mockData';
 import Link from 'next/link';
+import { toast } from 'sonner';
 
 type ApprovalType = 'all' | 'time' | 'expenses' | 'tm-tickets';
 
@@ -36,12 +37,14 @@ export default function Approvals() {
   const handleApprove = (id: string, type: string) => {
     setApprovedItems(new Set(approvedItems).add(`${type}-${id}`));
     setOpenMenuId(null);
+    toast.success('Item approved');
   };
 
   const handleRequestChanges = () => {
     if (changeNotes.trim()) {
-      // In production: send notification to submitter with notes
-      alert(`In production, the submitter would receive an email notification with your requested changes:\n\n"${changeNotes}"\n\nThey would be able to edit and resubmit the ticket.`);
+      toast.info('Changes requested', {
+        description: 'The submitter has been notified to update and resubmit.',
+      });
       setRequestChangesModal({ id: '', type: '', show: false });
       setChangeNotes('');
       setOpenMenuId(null);
@@ -50,8 +53,9 @@ export default function Approvals() {
 
   const handleReject = () => {
     if (rejectReason.trim()) {
-      // In production: send rejection notification with reason
-      alert(`In production, the submitter would receive an email notification that their ticket was rejected:\n\n"${rejectReason}"\n\nThe ticket would be permanently closed and cannot be resubmitted.`);
+      toast.error('Item rejected', {
+        description: 'The submitter has been notified of the rejection.',
+      });
       setApprovedItems(new Set(approvedItems).add(`rejected-${rejectConfirmModal.type}-${rejectConfirmModal.id}`));
       setRejectConfirmModal({ id: '', type: '', show: false });
       setRejectReason('');
@@ -74,7 +78,11 @@ export default function Approvals() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/dashboard">
-              <img src="/logo.webp" alt="Spectra Electrical Construction" className="h-12 cursor-pointer" />
+              <img 
+                src="/akerley-logo.png" 
+                alt="Akerley Technologies" 
+                className="h-10"
+              />
             </Link>
           </div>
           <div className="flex items-center gap-4">
@@ -94,7 +102,7 @@ export default function Approvals() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto py-8">
+      <div className="max-w-7xl mx-auto py-8 px-4">
         {/* Top Bar: Navigation + CTA */}
         <div className="flex items-center justify-between mb-8">
           {/* Top Navigation - Business-wide views */}
@@ -103,11 +111,11 @@ export default function Approvals() {
               href="/dashboard"
               className="text-base font-medium text-gray-500 hover:text-gray-900 pb-4 whitespace-nowrap"
             >
-              Jobs Overview
+              Jobs overview
             </Link>
             <Link
               href="/dashboard/approvals"
-              className="text-base font-semibold border-b-2 border-black pb-4 whitespace-nowrap -mb-px"
+              className="text-base font-semibold border-b-2 border-[#ea580c] pb-4 whitespace-nowrap -mb-px text-[#1e3a5f]"
             >
               Approvals
             </Link>
@@ -115,30 +123,30 @@ export default function Approvals() {
               href="/dashboard/time-tracking"
               className="text-base font-medium text-gray-500 hover:text-gray-900 pb-4 whitespace-nowrap"
             >
-              Labor Analysis
+              Labor analysis
             </Link>
           </nav>
 
           {/* Primary CTA */}
           <Link
             href="/dashboard/new-job"
-            className="inline-flex items-center px-6 py-3 bg-black text-white rounded-lg font-bold hover:bg-gray-800 transition-colors shadow-lg"
+            className="inline-flex items-center px-6 py-3 bg-[#ea580c] text-white rounded-lg font-bold hover:bg-[#c2410c] transition-colors shadow-lg"
           >
             <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            New Job
+            New job
           </Link>
         </div>
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h3 className="text-sm font-medium text-gray-600 mb-2">Total Pending</h3>
-            <p className="text-3xl font-bold text-yellow-600">{totalPending}</p>
+            <h3 className="text-sm font-medium text-gray-600 mb-2">Total pending</h3>
+            <p className="text-3xl font-bold text-[#ea580c]">{totalPending}</p>
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h3 className="text-sm font-medium text-gray-600 mb-2">Time Entries</h3>
+            <h3 className="text-sm font-medium text-gray-600 mb-2">Time entries</h3>
             <p className="text-3xl font-bold">{pendingTimeEntries.length}</p>
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6">
@@ -146,7 +154,7 @@ export default function Approvals() {
             <p className="text-3xl font-bold">{pendingExpenses.length}</p>
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <h3 className="text-sm font-medium text-gray-600 mb-2">T&M Tickets</h3>
+            <h3 className="text-sm font-medium text-gray-600 mb-2">T&M tickets</h3>
             <p className="text-3xl font-bold">{pendingTMTickets.length}</p>
           </div>
         </div>
@@ -156,25 +164,25 @@ export default function Approvals() {
           <nav className="flex gap-6 border-b border-gray-300 pb-3">
             <button
               onClick={() => setFilter('all')}
-              className={`text-sm whitespace-nowrap pb-3 -mb-px ${filter === 'all' ? 'font-semibold border-b-2 border-black' : 'font-medium text-gray-500 hover:text-gray-900'}`}
+              className={`text-sm whitespace-nowrap pb-3 -mb-px ${filter === 'all' ? 'font-semibold border-b-2 border-[#ea580c] text-[#1e3a5f]' : 'font-medium text-gray-500 hover:text-gray-900'}`}
             >
               All ({totalPending})
             </button>
             <button
               onClick={() => setFilter('time')}
-              className={`text-sm whitespace-nowrap pb-3 -mb-px ${filter === 'time' ? 'font-semibold border-b-2 border-black' : 'font-medium text-gray-500 hover:text-gray-900'}`}
+              className={`text-sm whitespace-nowrap pb-3 -mb-px ${filter === 'time' ? 'font-semibold border-b-2 border-[#ea580c] text-[#1e3a5f]' : 'font-medium text-gray-500 hover:text-gray-900'}`}
             >
               Time ({pendingTimeEntries.length})
             </button>
             <button
               onClick={() => setFilter('expenses')}
-              className={`text-sm whitespace-nowrap pb-3 -mb-px ${filter === 'expenses' ? 'font-semibold border-b-2 border-black' : 'font-medium text-gray-500 hover:text-gray-900'}`}
+              className={`text-sm whitespace-nowrap pb-3 -mb-px ${filter === 'expenses' ? 'font-semibold border-b-2 border-[#ea580c] text-[#1e3a5f]' : 'font-medium text-gray-500 hover:text-gray-900'}`}
             >
               Expenses ({pendingExpenses.length})
             </button>
             <button
               onClick={() => setFilter('tm-tickets')}
-              className={`text-sm whitespace-nowrap pb-3 -mb-px ${filter === 'tm-tickets' ? 'font-semibold border-b-2 border-black' : 'font-medium text-gray-500 hover:text-gray-900'}`}
+              className={`text-sm whitespace-nowrap pb-3 -mb-px ${filter === 'tm-tickets' ? 'font-semibold border-b-2 border-[#ea580c] text-[#1e3a5f]' : 'font-medium text-gray-500 hover:text-gray-900'}`}
             >
               T&M ({pendingTMTickets.length})
             </button>
@@ -195,11 +203,11 @@ export default function Approvals() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <span className="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
-                        Time Entry
+                        Time entry
                       </span>
                       {approved && (
                         <span className="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
-                          ✓ Approved
+                          Approved
                         </span>
                       )}
                       {rejected && (
@@ -221,7 +229,6 @@ export default function Approvals() {
                   <div className="flex gap-3 items-start">
                     {!approved && !rejected && (
                       <>
-                        {/* Primary Action - Approve (Prominent) */}
                         <button
                           onClick={() => handleApprove(entry.id, 'time')}
                           className="px-6 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors shadow-md flex items-center gap-2"
@@ -232,7 +239,6 @@ export default function Approvals() {
                           Approve
                         </button>
 
-                        {/* Secondary Actions Menu (Less Prominent) */}
                         <div className="relative">
                           <button
                             onClick={() => setOpenMenuId(menuOpen ? null : `time-${entry.id}`)}
@@ -259,7 +265,7 @@ export default function Approvals() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                   </svg>
                                   <div>
-                                    <div className="font-medium text-gray-900">Request Changes</div>
+                                    <div className="font-medium text-gray-900">Request changes</div>
                                     <div className="text-xs text-gray-500">Send back with notes</div>
                                   </div>
                                 </button>
@@ -309,7 +315,7 @@ export default function Approvals() {
                       </span>
                       {approved && (
                         <span className="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
-                          ✓ Approved
+                          Approved
                         </span>
                       )}
                       {rejected && (
@@ -367,7 +373,7 @@ export default function Approvals() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                   </svg>
                                   <div>
-                                    <div className="font-medium text-gray-900">Request Changes</div>
+                                    <div className="font-medium text-gray-900">Request changes</div>
                                     <div className="text-xs text-gray-500">Send back with notes</div>
                                   </div>
                                 </button>
@@ -411,11 +417,11 @@ export default function Approvals() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <span className="px-3 py-1 bg-orange-100 text-orange-800 text-xs font-medium rounded-full">
-                        T&M Ticket
+                        T&M ticket
                       </span>
                       {approved && (
                         <span className="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
-                          ✓ Approved
+                          Approved
                         </span>
                       )}
                       {rejected && (
@@ -430,26 +436,14 @@ export default function Approvals() {
                     <p className="text-gray-700 mb-3">{ticket.notes}</p>
                     <div className="grid grid-cols-2 gap-4 mb-3">
                       <div>
-                        <p className="text-sm text-gray-600">Labor Hours</p>
+                        <p className="text-sm text-gray-600">Labor hours</p>
                         <p className="font-semibold">{ticket.laborHours} hrs</p>
                       </div>
                       <div>
-                        <p className="text-sm text-gray-600">Material Cost</p>
+                        <p className="text-sm text-gray-600">Material cost</p>
                         <p className="font-semibold">${materialTotal.toFixed(2)}</p>
                       </div>
                     </div>
-                    {ticket.materials.length > 0 && (
-                      <div className="mb-3">
-                        <p className="text-sm font-medium text-gray-700 mb-2">Materials:</p>
-                        <ul className="text-sm text-gray-600 space-y-1">
-                          {ticket.materials.map((mat, idx) => (
-                            <li key={idx}>
-                              • {mat.item} ({mat.quantity} @ ${mat.cost})
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
                     <p className="text-sm text-gray-500">
                       {new Date(ticket.date).toLocaleDateString()} • Submitted by {getEmployeeName(ticket.submittedBy)}
                       {ticket.signedBy && ` • Signed by: ${ticket.signedBy}`}
@@ -494,7 +488,7 @@ export default function Approvals() {
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                                   </svg>
                                   <div>
-                                    <div className="font-medium text-gray-900">Request Changes</div>
+                                    <div className="font-medium text-gray-900">Request changes</div>
                                     <div className="text-xs text-gray-500">Send back with notes</div>
                                   </div>
                                 </button>
@@ -552,7 +546,7 @@ export default function Approvals() {
                 </svg>
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-gray-900 mb-1">Request Changes</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-1">Request changes</h3>
                 <p className="text-sm text-gray-600">
                   Explain what needs to be corrected. The submitter will be notified and can resubmit.
                 </p>
@@ -566,25 +560,10 @@ export default function Approvals() {
               <textarea
                 value={changeNotes}
                 onChange={(e) => setChangeNotes(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-transparent resize-none"
                 rows={4}
                 placeholder="Example: Please update hours from 8 to 7.5. The lunch break was not deducted."
               />
-            </div>
-
-            <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-6">
-              <div className="flex gap-3">
-                <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <div className="text-sm text-blue-900">
-                  <p className="font-medium mb-1">The submitter will receive:</p>
-                  <ul className="space-y-1 text-blue-800">
-                    <li>• Email notification with your notes</li>
-                    <li>• Ability to edit and resubmit the ticket</li>
-                  </ul>
-                </div>
-              </div>
             </div>
 
             <div className="flex gap-3">
@@ -600,9 +579,9 @@ export default function Approvals() {
               <button
                 onClick={handleRequestChanges}
                 disabled={!changeNotes.trim()}
-                className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-3 bg-[#ea580c] text-white rounded-lg font-semibold hover:bg-[#c2410c] transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
               >
-                Send Request
+                Send request
               </button>
             </div>
           </div>
@@ -620,7 +599,7 @@ export default function Approvals() {
                 </svg>
               </div>
               <div className="flex-1">
-                <h3 className="text-xl font-bold text-gray-900 mb-1">Confirm Rejection</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-1">Confirm rejection</h3>
                 <p className="text-sm text-gray-600">
                   This action cannot be undone. Please provide a clear reason for the rejection.
                 </p>
@@ -640,18 +619,6 @@ export default function Approvals() {
               />
             </div>
 
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-              <div className="flex gap-3">
-                <svg className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <div className="text-sm text-red-900">
-                  <p className="font-medium mb-1">Warning:</p>
-                  <p className="text-red-800">The submitter will be notified of this rejection and your reason. This ticket cannot be resubmitted.</p>
-                </div>
-              </div>
-            </div>
-
             <div className="flex gap-3">
               <button
                 onClick={() => {
@@ -667,7 +634,7 @@ export default function Approvals() {
                 disabled={!rejectReason.trim()}
                 className="flex-1 px-4 py-3 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
               >
-                Confirm Rejection
+                Confirm rejection
               </button>
             </div>
           </div>

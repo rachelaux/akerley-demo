@@ -1,11 +1,19 @@
-// Mock data for Spectra Electrical Construction app
+// Mock data for Akerley Technologies app
 
 export interface Employee {
   id: string;
   name: string;
-  role: 'foreman' | 'contractor' | 'pm' | 'owner';
+  role: 'owner' | 'office_manager' | 'project_manager' | 'field_staff';
   hourlyRate: number;
 }
+
+export type BillingStatus = 
+  | 'not_started'
+  | 'ready_for_50'
+  | 'billed_50'
+  | 'ready_for_final'
+  | 'billed_final'
+  | 'archived';
 
 export interface Job {
   id: string;
@@ -15,6 +23,8 @@ export interface Job {
   budget: number;
   type: 'T&M' | 'Fixed Price';
   status: 'active' | 'completed' | 'on-hold';
+  billingStatus: BillingStatus;
+  fieldwireUrl?: string;
 }
 
 export interface TimeEntry {
@@ -56,53 +66,70 @@ export interface TMTicket {
   approved: boolean;
 }
 
-// Mock employees
+// Mock employees for Akerley Technologies
 export const mockEmployees: Employee[] = [
-  { id: 'e1', name: 'John Smith', role: 'foreman', hourlyRate: 45 },
-  { id: 'e2', name: 'Mike Johnson', role: 'contractor', hourlyRate: 38 },
-  { id: 'e3', name: 'Sarah Williams', role: 'contractor', hourlyRate: 38 },
-  { id: 'e4', name: 'Tom Davis', role: 'foreman', hourlyRate: 45 },
-  { id: 'e5', name: 'Lisa Brown', role: 'pm', hourlyRate: 65 },
-  { id: 'e6', name: 'Robert Miller', role: 'owner', hourlyRate: 75 },
+  { id: 'e1', name: 'Bruce Akerley', role: 'owner', hourlyRate: 85 },
+  { id: 'e2', name: 'Lesley Shaw', role: 'office_manager', hourlyRate: 55 },
+  { id: 'e3', name: 'Rich Frampton', role: 'project_manager', hourlyRate: 65 },
+  { id: 'e4', name: 'John Smith', role: 'field_staff', hourlyRate: 45 },
 ];
 
-// Mock jobs
+// Mock jobs - Low voltage, nurse call, paging systems
 export const mockJobs: Job[] = [
   {
     id: 'j1',
-    name: 'West Chester Office Building',
-    number: 'SP-2024-001',
-    client: 'Chester Properties LLC',
-    budget: 125000,
+    name: 'Chester County Hospital - Nurse Call System',
+    number: 'AT-2024-001',
+    client: 'Chester County Health System',
+    budget: 185000,
     type: 'Fixed Price',
     status: 'active',
+    billingStatus: 'ready_for_50',
+    fieldwireUrl: 'https://app.fieldwire.com/projects/chester-hospital',
   },
   {
     id: 'j2',
-    name: 'Downingtown Warehouse Expansion',
-    number: 'SP-2024-002',
-    client: 'Industrial Holdings Inc',
-    budget: 87500,
+    name: 'Main Street Medical - Paging System Install',
+    number: 'AT-2024-002',
+    client: 'Main Street Medical Associates',
+    budget: 67500,
     type: 'T&M',
     status: 'active',
+    billingStatus: 'not_started',
+    fieldwireUrl: 'https://app.fieldwire.com/projects/mainstreet-medical',
   },
   {
     id: 'j3',
-    name: 'Malvern Retail Complex',
-    number: 'SP-2024-003',
-    client: 'Main Street Development',
-    budget: 215000,
+    name: 'Exton Corporate Center - Low Voltage Cabling',
+    number: 'AT-2024-003',
+    client: 'Exton Properties LLC',
+    budget: 125000,
     type: 'Fixed Price',
     status: 'active',
+    billingStatus: 'billed_50',
+    fieldwireUrl: 'https://app.fieldwire.com/projects/exton-corporate',
   },
   {
     id: 'j4',
-    name: 'Exton Medical Center',
-    number: 'SP-2023-045',
-    client: 'Healthcare Realty Trust',
-    budget: 165000,
+    name: 'Valley Forge Senior Living - Nurse Call Upgrade',
+    number: 'AT-2023-045',
+    client: 'Senior Care Partners',
+    budget: 92000,
     type: 'T&M',
     status: 'completed',
+    billingStatus: 'billed_final',
+    fieldwireUrl: 'https://app.fieldwire.com/projects/valley-forge-senior',
+  },
+  {
+    id: 'j5',
+    name: 'Downingtown School District - Intercom System',
+    number: 'AT-2024-004',
+    client: 'Downingtown Area School District',
+    budget: 78000,
+    type: 'Fixed Price',
+    status: 'active',
+    billingStatus: 'not_started',
+    fieldwireUrl: 'https://app.fieldwire.com/projects/downingtown-schools',
   },
 ];
 
@@ -110,25 +137,25 @@ export const mockJobs: Job[] = [
 export const mockTimeEntries: TimeEntry[] = [
   {
     id: 't1',
-    employeeId: 'e1',
+    employeeId: 'e3',
     jobId: 'j1',
     date: '2024-12-15',
     hours: 8,
     approved: true,
-    submittedBy: 'e1',
+    submittedBy: 'e3',
   },
   {
     id: 't2',
-    employeeId: 'e2',
+    employeeId: 'e4',
     jobId: 'j1',
     date: '2024-12-15',
     hours: 8,
     approved: true,
-    submittedBy: 'e1',
+    submittedBy: 'e3',
   },
   {
     id: 't3',
-    employeeId: 'e3',
+    employeeId: 'e4',
     jobId: 'j2',
     date: '2024-12-16',
     hours: 7.5,
@@ -137,12 +164,12 @@ export const mockTimeEntries: TimeEntry[] = [
   },
   {
     id: 't4',
-    employeeId: 'e4',
+    employeeId: 'e3',
     jobId: 'j2',
     date: '2024-12-16',
     hours: 8,
     approved: false,
-    submittedBy: 'e4',
+    submittedBy: 'e3',
   },
 ];
 
@@ -150,12 +177,12 @@ export const mockTimeEntries: TimeEntry[] = [
 export const mockExpenses: Expense[] = [
   {
     id: 'ex1',
-    employeeId: 'e2',
+    employeeId: 'e4',
     jobId: 'j1',
     date: '2024-12-14',
-    amount: 45.99,
-    category: 'Tools',
-    description: 'Wire strippers and connectors',
+    amount: 125.99,
+    category: 'Materials',
+    description: 'CAT6 cables and RJ45 connectors',
     approved: true,
   },
   {
@@ -163,19 +190,19 @@ export const mockExpenses: Expense[] = [
     employeeId: 'e3',
     jobId: 'j2',
     date: '2024-12-15',
-    amount: 125.50,
+    amount: 285.50,
     category: 'Materials',
-    description: 'Conduit and fittings',
+    description: 'Nurse call station components',
     approved: false,
   },
   {
     id: 'ex3',
-    employeeId: 'e1',
+    employeeId: 'e4',
     jobId: 'j1',
     date: '2024-12-16',
-    amount: 28.00,
+    amount: 42.00,
     category: 'Fuel',
-    description: 'Mileage to site',
+    description: 'Mileage to Chester County Hospital',
     approved: false,
   },
 ];
@@ -186,15 +213,15 @@ export const mockTMTickets: TMTicket[] = [
     id: 'tm1',
     jobId: 'j2',
     date: '2024-12-14',
-    submittedBy: 'e4',
+    submittedBy: 'e3',
     laborHours: 16,
     materials: [
-      { item: '12-2 Romex Wire (250ft)', quantity: 2, cost: 89.99 },
-      { item: 'Junction Boxes', quantity: 12, cost: 3.50 },
-      { item: 'Wire Nuts (Assorted)', quantity: 1, cost: 15.99 },
+      { item: 'CAT6 Plenum Cable (1000ft)', quantity: 2, cost: 189.99 },
+      { item: 'Nurse Call Pillow Speakers', quantity: 24, cost: 45.00 },
+      { item: 'Cable Termination Kit', quantity: 1, cost: 89.99 },
     ],
-    notes: 'Additional wiring needed for server room expansion',
-    signedBy: 'Mike Stevens - Facilities Manager',
+    notes: 'Additional cabling for expanded patient wing',
+    signedBy: 'Sarah Mitchell - Facilities Director',
     signature: 'data:image/png;base64,mockSignature',
     approved: true,
   },
@@ -202,13 +229,13 @@ export const mockTMTickets: TMTicket[] = [
     id: 'tm2',
     jobId: 'j2',
     date: '2024-12-16',
-    submittedBy: 'e4',
+    submittedBy: 'e3',
     laborHours: 8,
     materials: [
-      { item: 'LED Panel Lights', quantity: 6, cost: 45.00 },
-      { item: 'Light Switches', quantity: 4, cost: 12.99 },
+      { item: 'Dome Lights for Corridor', quantity: 12, cost: 35.00 },
+      { item: 'Master Station Display', quantity: 1, cost: 450.00 },
     ],
-    notes: 'Lighting upgrades as per client request',
+    notes: 'Master station upgrade per client request',
     approved: false,
   },
 ];
@@ -224,6 +251,48 @@ export const getJobName = (id: string) => {
 
 export const getJobNumber = (id: string) => {
   return mockJobs.find(j => j.id === id)?.number || 'N/A';
+};
+
+export const getJob = (id: string) => {
+  return mockJobs.find(j => j.id === id);
+};
+
+export const getBillingStatusLabel = (status: BillingStatus): string => {
+  switch (status) {
+    case 'not_started':
+      return 'Not started';
+    case 'ready_for_50':
+      return 'Ready for 50% billing';
+    case 'billed_50':
+      return '50% billed';
+    case 'ready_for_final':
+      return 'Ready for final billing';
+    case 'billed_final':
+      return 'Final billed';
+    case 'archived':
+      return 'Archived';
+    default:
+      return status;
+  }
+};
+
+export const getBillingStatusColor = (status: BillingStatus): string => {
+  switch (status) {
+    case 'not_started':
+      return 'bg-gray-100 text-gray-700';
+    case 'ready_for_50':
+      return 'bg-orange-100 text-orange-800';
+    case 'billed_50':
+      return 'bg-blue-100 text-blue-800';
+    case 'ready_for_final':
+      return 'bg-orange-100 text-orange-800';
+    case 'billed_final':
+      return 'bg-green-100 text-green-800';
+    case 'archived':
+      return 'bg-gray-200 text-gray-600';
+    default:
+      return 'bg-gray-100 text-gray-700';
+  }
 };
 
 export const calculateJobCosts = (jobId: string) => {
