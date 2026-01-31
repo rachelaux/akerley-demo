@@ -4,52 +4,65 @@ interface PhoneMockupProps {
 }
 
 export default function PhoneMockup({ children, showFrame = true }: PhoneMockupProps) {
-  // When showFrame is false, just render the content without the mockup
   if (!showFrame) {
     return <>{children}</>;
   }
 
-  // Full phone mockup for landing page and demos
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center p-8">
-      {/* Phone Frame - scales down on smaller screens */}
+    <div 
+      className="min-h-screen flex items-center justify-center p-8"
+      style={{ background: 'var(--navy-800)' }}
+    >
+      {/* Phone Frame */}
       <div
         className="relative origin-center"
         style={{
-          width: '400px',
-          height: '820px',
-          transform: 'scale(min(1, (100vh - 80px) / 820px, (100vw - 80px) / 400px))',
+          width: '390px',
+          height: '800px',
+          transform: 'scale(min(1, (100vh - 80px) / 800px, (100vw - 80px) / 390px))',
         }}
       >
-        {/* Phone outer frame - responsive with proper iPhone proportions */}
-        <div className="bg-black rounded-[3rem] p-3 shadow-2xl w-full h-full">
-          {/* Phone screen bezel */}
-          <div className="bg-gray-900 rounded-[2.5rem] p-2 h-full">
-            {/* Screen */}
-            <div className="relative bg-white rounded-[2rem] overflow-hidden h-full w-full">
-              {/* Top notch */}
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-black rounded-b-3xl z-50" style={{ width: '180px', height: '30px' }}>
-                <div className="flex items-center justify-center h-full gap-2">
-                  <div className="w-14 h-1 bg-gray-800 rounded-full"></div>
-                </div>
-              </div>
+        {/* Phone outer frame */}
+        <div 
+          className="rounded-[2.75rem] p-2 w-full h-full"
+          style={{ background: 'oklch(10% 0.02 250)' }}
+        >
+          {/* Screen */}
+          <div 
+            className="relative rounded-[2.25rem] overflow-hidden h-full w-full"
+            style={{ background: 'var(--surface-base)' }}
+          >
+            {/* Top notch */}
+            <div 
+              className="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-2xl z-50" 
+              style={{ 
+                width: '140px', 
+                height: '28px',
+                background: 'oklch(10% 0.02 250)'
+              }}
+            />
 
-              {/* Screen content */}
-              <div className="relative h-full w-full overflow-hidden">
-                {children}
-              </div>
+            {/* Screen content */}
+            <div className="relative h-full w-full overflow-hidden">
+              {children}
             </div>
           </div>
         </div>
 
-        {/* Power button */}
-        <div className="absolute -right-1 top-32 w-1 h-16 bg-gray-700 rounded-l"></div>
-
-        {/* Volume buttons */}
-        <div className="absolute -left-1 top-28 w-1 h-8 bg-gray-700 rounded-r"></div>
-        <div className="absolute -left-1 top-40 w-1 h-12 bg-gray-700 rounded-r"></div>
+        {/* Physical buttons */}
+        <div 
+          className="absolute -right-0.5 top-28 w-1 h-14 rounded-l"
+          style={{ background: 'oklch(20% 0.02 250)' }}
+        />
+        <div 
+          className="absolute -left-0.5 top-24 w-1 h-8 rounded-r"
+          style={{ background: 'oklch(20% 0.02 250)' }}
+        />
+        <div 
+          className="absolute -left-0.5 top-36 w-1 h-12 rounded-r"
+          style={{ background: 'oklch(20% 0.02 250)' }}
+        />
       </div>
-
     </div>
   );
 }

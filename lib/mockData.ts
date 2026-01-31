@@ -11,9 +11,27 @@ export type BillingStatus =
   | 'not_started'
   | 'ready_for_50'
   | 'billed_50'
+  | 'paid_50'
   | 'ready_for_final'
   | 'billed_final'
+  | 'paid_final'
   | 'archived';
+
+// Progress stages for visual display
+export const BILLING_STAGES = [
+  { key: 'not_started', label: 'Active', shortLabel: 'Active' },
+  { key: 'ready_for_50', label: 'Ready for 50%', shortLabel: '50% ready' },
+  { key: 'billed_50', label: '50% billed', shortLabel: '50% billed' },
+  { key: 'paid_50', label: '50% paid', shortLabel: '50% paid' },
+  { key: 'ready_for_final', label: 'Ready for final', shortLabel: 'Final ready' },
+  { key: 'billed_final', label: 'Final billed', shortLabel: 'Final billed' },
+  { key: 'paid_final', label: 'Paid in full', shortLabel: 'Paid' },
+  { key: 'archived', label: 'Archived', shortLabel: 'Archived' },
+] as const;
+
+export const getBillingStageIndex = (status: BillingStatus): number => {
+  return BILLING_STAGES.findIndex(s => s.key === status);
+};
 
 export interface Job {
   id: string;
@@ -260,15 +278,19 @@ export const getJob = (id: string) => {
 export const getBillingStatusLabel = (status: BillingStatus): string => {
   switch (status) {
     case 'not_started':
-      return 'Not started';
+      return 'Active';
     case 'ready_for_50':
       return 'Ready for 50% billing';
     case 'billed_50':
       return '50% billed';
+    case 'paid_50':
+      return '50% payment received';
     case 'ready_for_final':
       return 'Ready for final billing';
     case 'billed_final':
       return 'Final billed';
+    case 'paid_final':
+      return 'Paid in full';
     case 'archived':
       return 'Archived';
     default:
@@ -284,9 +306,13 @@ export const getBillingStatusColor = (status: BillingStatus): string => {
       return 'bg-orange-100 text-orange-800';
     case 'billed_50':
       return 'bg-blue-100 text-blue-800';
+    case 'paid_50':
+      return 'bg-green-100 text-green-800';
     case 'ready_for_final':
       return 'bg-orange-100 text-orange-800';
     case 'billed_final':
+      return 'bg-blue-100 text-blue-800';
+    case 'paid_final':
       return 'bg-green-100 text-green-800';
     case 'archived':
       return 'bg-gray-200 text-gray-600';

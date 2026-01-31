@@ -74,13 +74,11 @@ export default function MobileApprovals() {
     if (role) {
       const perms = getRolePermissions(role);
       if (!perms.canViewApprovals) {
-        // No access - redirect to projects
-        router.push('/mobile/projects');
+        router.push('/mobile/jobs');
       } else {
         setHasAccess(true);
       }
     } else {
-      // Not logged in - redirect to sign in
       router.push('/mobile/sign-in');
     }
   }, [router]);
@@ -104,26 +102,26 @@ export default function MobileApprovals() {
 
   const getJobName = (jobId: string) => {
     const job = mockJobs.find(j => j.id === jobId);
-    return job ? `${getJobNumber(jobId)} - ${job.name}` : 'Unknown Job';
+    return job ? `${getJobNumber(jobId)} - ${job.name}` : 'Unknown job';
   };
 
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'time':
         return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         );
       case 'expense':
         return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
         );
       case 'tm':
         return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
         );
@@ -139,21 +137,24 @@ export default function MobileApprovals() {
     }
   };
 
-  const getTypeBadgeColor = (type: string) => {
+  const getTypeBadgeStyle = (type: string) => {
     switch (type) {
-      case 'time': return 'bg-blue-100 text-blue-800';
-      case 'expense': return 'bg-green-100 text-green-800';
-      case 'tm': return 'bg-purple-100 text-purple-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'time': return { bg: 'var(--navy-100)', color: 'var(--navy-700)' };
+      case 'expense': return { bg: 'var(--success-light)', color: 'var(--success)' };
+      case 'tm': return { bg: 'var(--orange-100)', color: 'var(--orange-700)' };
+      default: return { bg: 'var(--neutral-200)', color: 'var(--neutral-700)' };
     }
   };
 
   if (!hasAccess) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--surface-raised)' }}>
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-[#ea580c] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <div 
+            className="w-16 h-16 border-4 rounded-full animate-spin mx-auto mb-4"
+            style={{ borderColor: 'var(--orange-500)', borderTopColor: 'transparent' }}
+          />
+          <p style={{ color: 'var(--text-secondary)' }}>Loading...</p>
         </div>
       </div>
     );
@@ -161,132 +162,156 @@ export default function MobileApprovals() {
 
   return (
     <PhoneMockup>
-      <div className="relative h-full bg-gray-50 flex flex-col">
+      <div className="relative h-full flex flex-col" style={{ background: 'var(--surface-base)' }}>
         <MobileHeader title="Approvals" />
 
         <div className="flex-1 overflow-y-auto pb-20 phone-content">
-          <div className="p-6">
-            {/* Filter Tabs */}
-            <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-              <button
-                onClick={() => setFilter('all')}
-                className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
-                  filter === 'all'
-                    ? 'bg-[#1e3a5f] text-white'
-                    : 'bg-white text-gray-700 border border-gray-300'
-                }`}
-              >
-                All ({items.filter(i => i.status === 'pending').length})
-              </button>
-              <button
-                onClick={() => setFilter('time')}
-                className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
-                  filter === 'time'
-                    ? 'bg-[#1e3a5f] text-white'
-                    : 'bg-white text-gray-700 border border-gray-300'
-                }`}
-              >
-                Time ({items.filter(i => i.type === 'time' && i.status === 'pending').length})
-              </button>
-              <button
-                onClick={() => setFilter('expense')}
-                className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
-                  filter === 'expense'
-                    ? 'bg-[#1e3a5f] text-white'
-                    : 'bg-white text-gray-700 border border-gray-300'
-                }`}
-              >
-                Expenses ({items.filter(i => i.type === 'expense' && i.status === 'pending').length})
-              </button>
-              <button
-                onClick={() => setFilter('tm')}
-                className={`px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${
-                  filter === 'tm'
-                    ? 'bg-[#1e3a5f] text-white'
-                    : 'bg-white text-gray-700 border border-gray-300'
-                }`}
-              >
-                T&M ({items.filter(i => i.type === 'tm' && i.status === 'pending').length})
-              </button>
+          <div className="p-4">
+            {/* Filter tabs */}
+            <div className="flex gap-2 mb-4 overflow-x-auto pb-2">
+              {[
+                { key: 'all', label: 'All', count: items.filter(i => i.status === 'pending').length },
+                { key: 'time', label: 'Time', count: items.filter(i => i.type === 'time' && i.status === 'pending').length },
+                { key: 'expense', label: 'Expenses', count: items.filter(i => i.type === 'expense' && i.status === 'pending').length },
+                { key: 'tm', label: 'T&M', count: items.filter(i => i.type === 'tm' && i.status === 'pending').length },
+              ].map(tab => (
+                <button
+                  key={tab.key}
+                  onClick={() => setFilter(tab.key as typeof filter)}
+                  className="px-4 py-2 rounded-lg font-500 text-sm whitespace-nowrap transition-colors"
+                  style={{
+                    background: filter === tab.key ? 'var(--navy-700)' : 'var(--surface-raised)',
+                    color: filter === tab.key ? 'white' : 'var(--text-secondary)',
+                    border: filter === tab.key ? 'none' : '1px solid var(--border-default)'
+                  }}
+                >
+                  {tab.label} ({tab.count})
+                </button>
+              ))}
             </div>
 
-            {/* Pending Items */}
+            {/* Pending items */}
             {filteredItems.length === 0 ? (
-              <div className="text-center py-12">
-                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="text-center py-16">
+                <div 
+                  className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                  style={{ background: 'var(--neutral-100)' }}
+                >
+                  <svg 
+                    className="w-8 h-8" 
+                    style={{ color: 'var(--text-muted)' }}
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">All caught up!</h3>
-                <p className="text-sm text-gray-600">No pending {filter === 'all' ? 'items' : getTypeLabel(filter).toLowerCase()} to review</p>
+                <h3 className="font-display text-lg font-600 mb-2" style={{ color: 'var(--text-primary)' }}>
+                  All caught up!
+                </h3>
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  No pending {filter === 'all' ? 'items' : getTypeLabel(filter).toLowerCase()} to review
+                </p>
               </div>
             ) : (
               <div className="space-y-3">
-                {filteredItems.map((item) => (
-                  <div key={item.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-                    {/* Header */}
-                    <div className="flex items-start justify-between mb-3">
-                      <div className="flex items-start gap-3 flex-1">
-                        <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                {filteredItems.map((item) => {
+                  const badgeStyle = getTypeBadgeStyle(item.type);
+                  return (
+                    <div 
+                      key={item.id} 
+                      className="rounded-xl p-4"
+                      style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+                    >
+                      {/* Header */}
+                      <div className="flex items-start gap-3 mb-3">
+                        <div 
+                          className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+                          style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+                        >
                           {getTypeIcon(item.type)}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className={`px-2 py-0.5 rounded text-xs font-medium ${getTypeBadgeColor(item.type)}`}>
+                            <span 
+                              className="px-2 py-1 rounded text-xs font-600"
+                              style={{ background: badgeStyle.bg, color: badgeStyle.color }}
+                            >
                               {getTypeLabel(item.type)}
                             </span>
                           </div>
-                          <p className="text-sm font-medium text-gray-900">{item.description}</p>
+                          <p className="text-sm font-500" style={{ color: 'var(--text-primary)' }}>
+                            {item.description}
+                          </p>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Details */}
-                    <div className="space-y-2 mb-4">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Job:</span>
-                        <span className="font-medium text-gray-900 text-right truncate max-w-[60%]">{getJobName(item.job)}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Submitted by:</span>
-                        <span className="font-medium text-gray-900">{item.submittedBy}</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Date:</span>
-                        <span className="font-medium text-gray-900">{new Date(item.date).toLocaleDateString()}</span>
-                      </div>
-                      {item.hours && (
+                      {/* Details */}
+                      <div className="space-y-2 mb-4">
                         <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Hours:</span>
-                          <span className="font-medium text-gray-900">{item.hours}</span>
+                          <span style={{ color: 'var(--text-muted)' }}>Job:</span>
+                          <span 
+                            className="font-500 text-right truncate max-w-[60%]"
+                            style={{ color: 'var(--text-primary)' }}
+                          >
+                            {getJobName(item.job)}
+                          </span>
                         </div>
-                      )}
-                      {item.amount && (
                         <div className="flex justify-between text-sm">
-                          <span className="text-gray-600">Amount:</span>
-                          <span className="font-medium text-gray-900">${item.amount.toFixed(2)}</span>
+                          <span style={{ color: 'var(--text-muted)' }}>Submitted by:</span>
+                          <span className="font-500" style={{ color: 'var(--text-primary)' }}>
+                            {item.submittedBy}
+                          </span>
                         </div>
-                      )}
-                    </div>
+                        <div className="flex justify-between text-sm">
+                          <span style={{ color: 'var(--text-muted)' }}>Date:</span>
+                          <span className="font-500" style={{ color: 'var(--text-primary)' }}>
+                            {new Date(item.date).toLocaleDateString()}
+                          </span>
+                        </div>
+                        {item.hours && (
+                          <div className="flex justify-between text-sm">
+                            <span style={{ color: 'var(--text-muted)' }}>Hours:</span>
+                            <span className="font-500" style={{ color: 'var(--text-primary)' }}>
+                              {item.hours}
+                            </span>
+                          </div>
+                        )}
+                        {item.amount && (
+                          <div className="flex justify-between text-sm">
+                            <span style={{ color: 'var(--text-muted)' }}>Amount:</span>
+                            <span className="font-500" style={{ color: 'var(--text-primary)' }}>
+                              ${item.amount.toFixed(2)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
 
-                    {/* Actions */}
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleReject(item.id)}
-                        className="flex-1 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
-                      >
-                        Reject
-                      </button>
-                      <button
-                        onClick={() => handleApprove(item.id)}
-                        className="flex-1 px-4 py-2 bg-[#ea580c] text-white rounded-lg font-medium hover:bg-[#c2410c] transition-colors"
-                      >
-                        Approve
-                      </button>
+                      {/* Actions */}
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleReject(item.id)}
+                          className="flex-1 px-4 py-2 rounded-lg font-600 text-sm transition-colors"
+                          style={{ 
+                            background: 'var(--surface-raised)', 
+                            border: '1px solid var(--border-default)',
+                            color: 'var(--text-secondary)' 
+                          }}
+                        >
+                          Reject
+                        </button>
+                        <button
+                          onClick={() => handleApprove(item.id)}
+                          className="flex-1 px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors"
+                          style={{ background: 'var(--orange-500)' }}
+                        >
+                          Approve
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

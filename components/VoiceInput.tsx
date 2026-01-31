@@ -69,11 +69,11 @@ export default function VoiceInput({ onTranscript, className = '' }: VoiceInputP
       type="button"
       onClick={startListening}
       disabled={!isSupported || isListening}
-      className={`inline-flex items-center justify-center p-2 rounded-lg transition-colors ${
-        isListening
-          ? 'bg-red-100 text-red-600 animate-pulse'
-          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-      } disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      className={`inline-flex items-center justify-center p-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      style={{
+        background: isListening ? 'var(--error-light)' : 'var(--neutral-100)',
+        color: isListening ? 'var(--error)' : 'var(--text-muted)',
+      }}
       title={isListening ? 'Listening...' : 'Click to speak'}
     >
       {isListening ? (

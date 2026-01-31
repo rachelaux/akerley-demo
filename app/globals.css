@@ -1,55 +1,91 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #1a1a2e;
+  /* Akerley Technologies Brand Colors - OKLCH */
+  /* Orange matched to logo (~#F7931E / warm golden-orange) */
+  --orange-50: oklch(97% 0.02 70);
+  --orange-100: oklch(94% 0.04 65);
+  --orange-200: oklch(89% 0.08 60);
+  --orange-300: oklch(82% 0.14 55);
+  --orange-400: oklch(75% 0.17 50);
+  --orange-500: oklch(72% 0.18 55);    /* Primary brand - matches logo */
+  --orange-600: oklch(65% 0.17 50);    /* Primary hover */
+  --orange-700: oklch(55% 0.15 48);
+  --orange-800: oklch(45% 0.12 45);
+  --orange-900: oklch(35% 0.08 42);
   
-  /* Akerley Technologies Brand Colors */
-  --primary: #ea580c;        /* Orange 600 - Primary brand */
-  --primary-hover: #c2410c;  /* Orange 700 - Darker orange for hover */
-  --primary-light: #fed7aa;  /* Orange 200 - Light orange for backgrounds */
+  --navy-50: oklch(97% 0.01 250);
+  --navy-100: oklch(92% 0.02 250);
+  --navy-200: oklch(85% 0.04 250);
+  --navy-300: oklch(70% 0.06 250);
+  --navy-400: oklch(55% 0.08 250);
+  --navy-500: oklch(42% 0.08 250);
+  --navy-600: oklch(35% 0.07 250);     /* Secondary brand */
+  --navy-700: oklch(28% 0.06 250);     /* Secondary hover */
+  --navy-800: oklch(22% 0.04 250);
+  --navy-900: oklch(15% 0.03 250);
   
-  --secondary: #1e3a5f;      /* Navy - Secondary brand */
-  --secondary-hover: #15293f; /* Darker navy for hover */
-  --secondary-light: #dbeafe; /* Light blue for accents */
+  /* Tinted Neutrals - warm hint from orange */
+  --neutral-50: oklch(98% 0.005 60);
+  --neutral-100: oklch(96% 0.008 60);
+  --neutral-200: oklch(92% 0.01 60);
+  --neutral-300: oklch(85% 0.012 60);
+  --neutral-400: oklch(70% 0.01 60);
+  --neutral-500: oklch(55% 0.008 60);
+  --neutral-600: oklch(45% 0.006 60);
+  --neutral-700: oklch(35% 0.005 60);
+  --neutral-800: oklch(25% 0.004 60);
+  --neutral-900: oklch(18% 0.003 60);
   
-  --accent: #ea580c;         /* Orange as accent */
-  --border: #e5e5e5;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --error: #ef4444;
+  /* Semantic Colors */
+  --success: oklch(65% 0.18 145);
+  --success-light: oklch(92% 0.05 145);
+  --warning: oklch(75% 0.16 85);
+  --warning-light: oklch(94% 0.04 85);
+  --error: oklch(55% 0.2 25);
+  --error-light: oklch(92% 0.04 25);
   
-  /* Text colors */
-  --text-primary: #1a1a2e;
-  --text-secondary: #4b5563;
-  --text-muted: #9ca3af;
+  /* Surfaces */
+  --surface-base: var(--neutral-50);
+  --surface-raised: oklch(100% 0 0);
+  --surface-overlay: oklch(99% 0.003 55);
+  
+  /* Typography */
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-600);
+  --text-muted: var(--neutral-500);
+  --text-inverse: oklch(98% 0.005 55);
+  
+  /* Borders */
+  --border-subtle: var(--neutral-200);
+  --border-default: var(--neutral-300);
+  --border-strong: var(--neutral-400);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-light: var(--primary-light);
-  --color-secondary: var(--secondary);
-  --color-secondary-hover: var(--secondary-hover);
-  --color-secondary-light: var(--secondary-light);
-  --color-accent: var(--accent);
-  --color-border: var(--border);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
-  --color-error: var(--error);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-body: var(--font-body);
+  --font-display: var(--font-display);
+  --color-orange-500: var(--orange-500);
+  --color-orange-600: var(--orange-600);
+  --color-navy-600: var(--navy-600);
+  --color-navy-800: var(--navy-800);
 }
 
 html, body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-body), system-ui, sans-serif;
   overflow-y: auto;
   height: auto;
   min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Display font utility */
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
 }
 
 /* Custom scrollbar styling for phone content */
@@ -63,21 +99,53 @@ html, body {
   -ms-overflow-style: none;
 }
 
-/* Akerley brand button styles */
-.btn-primary {
-  background-color: var(--primary);
-  color: white;
+/* Fluid typography */
+.text-fluid-xl {
+  font-size: clamp(2rem, 4vw + 1rem, 3.5rem);
+  line-height: 1.1;
 }
 
-.btn-primary:hover {
-  background-color: var(--primary-hover);
+.text-fluid-lg {
+  font-size: clamp(1.5rem, 2vw + 0.75rem, 2.25rem);
+  line-height: 1.2;
 }
 
-.btn-secondary {
-  background-color: var(--secondary);
-  color: white;
+.text-fluid-md {
+  font-size: clamp(1.125rem, 1vw + 0.5rem, 1.5rem);
+  line-height: 1.3;
 }
 
-.btn-secondary:hover {
-  background-color: var(--secondary-hover);
+/* Focus states */
+*:focus-visible {
+  outline: 2px solid var(--orange-500);
+  outline-offset: 2px;
+}
+
+/* Selection color */
+::selection {
+  background: oklch(62% 0.19 38 / 0.25);
+}
+
+/* Smooth height transitions using grid */
+.animate-height {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.animate-height.open {
+  grid-template-rows: 1fr;
+}
+
+.animate-height > * {
+  overflow: hidden;
+}
+
+/* Motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -16,7 +16,7 @@ export default function VoiceDemo() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/dashboard">
-              <img src="/logo.webp" alt="Spectra Electrical Construction" className="h-12 cursor-pointer" />
+              <img src="/akerley-logo.png" alt="Akerley Technologies" className="h-12 cursor-pointer" />
             </Link>
           </div>
           <div className="flex items-center gap-4">

@@ -36,19 +36,16 @@ export default function MobileTimeEntry() {
         canSubmitCrewTime: perms.canSubmitCrewTime,
       });
 
-      // For field staff, pre-fill their own ID
       if (role === 'field_staff' && id) {
         setCrewEntries([{ employeeId: id, hours: 8 }]);
       }
     }
   }, []);
 
-  // Get team members for crew time entry
   const teamMembers = mockEmployees.filter(e => 
     e.role === 'project_manager' || e.role === 'field_staff'
   );
 
-  // For field staff view, they can only enter their own time
   const isSimplifiedView = userRole === 'field_staff';
 
   const addCrewMember = () => {
@@ -72,15 +69,20 @@ export default function MobileTimeEntry() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-6">
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--surface-raised)' }}>
         <div className="text-center">
-          <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div 
+            className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+            style={{ background: 'var(--success)' }}
+          >
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold mb-2">Time entry submitted</h2>
-          <p className="text-gray-600">Sent for approval</p>
+          <h2 className="font-display text-xl font-600 mb-2" style={{ color: 'var(--text-primary)' }}>
+            Time entry submitted
+          </h2>
+          <p style={{ color: 'var(--text-secondary)' }}>Sent for approval</p>
         </div>
       </div>
     );
@@ -88,170 +90,234 @@ export default function MobileTimeEntry() {
 
   return (
     <PhoneMockup>
-      <div className="relative h-full bg-gray-50 flex flex-col">
-        <MobileHeader title="Time Entry" />
+      <div className="relative h-full flex flex-col" style={{ background: 'var(--surface-base)' }}>
+        <MobileHeader title="Time entry" />
 
         <div className="flex-1 overflow-y-auto pb-20 phone-content">
-        <div className="p-6">
-        {/* Job Selection */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Job
-          </label>
-          <select
-            value={selectedJob}
-            onChange={(e) => setSelectedJob(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
-          >
-            <option value="">Select a job</option>
-            {mockJobs.filter(j => j.status === 'active' && j.billingStatus !== 'archived').map(job => (
-              <option key={job.id} value={job.id}>
-                {getJobNumber(job.id)} - {job.name}
-              </option>
-            ))}
-          </select>
-        </div>
+          <div className="p-4">
+            {/* Job selection */}
+            <div 
+              className="rounded-xl p-4 mb-4"
+              style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+            >
+              <label 
+                className="block text-sm font-500 mb-2"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Job
+              </label>
+              <select
+                value={selectedJob}
+                onChange={(e) => setSelectedJob(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg font-500"
+                style={{ 
+                  background: 'var(--neutral-100)',
+                  border: '1px solid var(--border-default)',
+                  color: 'var(--text-primary)'
+                }}
+              >
+                <option value="">Select a job</option>
+                {mockJobs.filter(j => j.status === 'active' && j.billingStatus !== 'archived').map(job => (
+                  <option key={job.id} value={job.id}>
+                    {getJobNumber(job.id)} - {job.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {/* Date Selection */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Date
-          </label>
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
-          />
-        </div>
+            {/* Date selection */}
+            <div 
+              className="rounded-xl p-4 mb-4"
+              style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+            >
+              <label 
+                className="block text-sm font-500 mb-2"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Date
+              </label>
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="w-full px-4 py-3 rounded-lg font-500"
+                style={{ 
+                  background: 'var(--neutral-100)',
+                  border: '1px solid var(--border-default)',
+                  color: 'var(--text-primary)'
+                }}
+              />
+            </div>
 
-        {/* Hours Entry - Simplified for Field Staff, Full for PM/Owner */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-4">
-          {isSimplifiedView ? (
-            // Simplified view for field staff - no name selection
-            <>
-              <h2 className="text-lg font-semibold mb-4">My hours</h2>
-              <div className="mb-4 p-4 bg-orange-50 rounded-lg border border-orange-100">
-                <p className="text-sm font-medium text-gray-700 mb-1">Submitting for:</p>
-                <p className="text-base font-semibold text-gray-900">{userName}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Hours worked</label>
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0"
-                    max="24"
-                    value={crewEntries[0]?.hours || 8}
-                    onChange={(e) => updateCrewEntry(0, 'hours', parseFloat(e.target.value) || 0)}
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg text-2xl font-semibold text-center focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
-                  />
-                  <VoiceInput
-                    onTranscript={(text) => {
-                      // Extract numbers from the transcribed text
-                      const number = parseFloat(text.replace(/[^\d.]/g, ''));
-                      if (!isNaN(number) && number >= 0 && number <= 24) {
-                        updateCrewEntry(0, 'hours', number);
-                      }
-                    }}
-                    className="flex-shrink-0"
-                  />
-                </div>
-                <p className="text-xs text-gray-500 mt-2">Tap the microphone to speak your hours</p>
-              </div>
-            </>
-          ) : (
-            // Full view for PM/owner - can enter for multiple team members
-            <>
-              <div className="flex justify-between items-center mb-4">
-                <h2 className="text-lg font-semibold">Team hours</h2>
-                <button
-                  onClick={addCrewMember}
-                  className="text-[#ea580c] text-sm font-medium"
-                >
-                  + Add person
-                </button>
-              </div>
-
-              {crewEntries.map((entry, index) => (
-                <div key={index} className="mb-4 pb-4 border-b border-gray-200 last:border-0">
-                  <div className="flex justify-between items-start mb-3">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Person {index + 1}
-                    </label>
-                    {crewEntries.length > 1 && (
-                      <button
-                        onClick={() => removeCrewEntry(index)}
-                        className="text-red-600 text-sm"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-
-                  <select
-                    value={entry.employeeId}
-                    onChange={(e) => updateCrewEntry(index, 'employeeId', e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg mb-3 focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
+            {/* Hours entry */}
+            <div 
+              className="rounded-xl p-4 mb-4"
+              style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+            >
+              {isSimplifiedView ? (
+                <>
+                  <h2 className="font-display font-600 mb-4" style={{ color: 'var(--text-primary)' }}>
+                    My hours
+                  </h2>
+                  <div 
+                    className="mb-4 p-4 rounded-lg"
+                    style={{ background: 'var(--orange-50)', border: '1px solid var(--orange-100)' }}
                   >
-                    <option value="">Select team member</option>
-                    {teamMembers.map(emp => (
-                      <option key={emp.id} value={emp.id}>
-                        {emp.name}
-                      </option>
-                    ))}
-                  </select>
-
+                    <p className="text-sm font-500 mb-1" style={{ color: 'var(--text-secondary)' }}>
+                      Submitting for:
+                    </p>
+                    <p className="font-600" style={{ color: 'var(--text-primary)' }}>{userName}</p>
+                  </div>
                   <div>
-                    <label className="block text-sm text-gray-600 mb-2">Hours worked</label>
+                    <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                      Hours worked
+                    </label>
                     <div className="flex gap-2">
                       <input
                         type="number"
                         step="0.5"
                         min="0"
                         max="24"
-                        value={entry.hours}
-                        onChange={(e) => updateCrewEntry(index, 'hours', parseFloat(e.target.value) || 0)}
-                        className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
+                        value={crewEntries[0]?.hours || 8}
+                        onChange={(e) => updateCrewEntry(0, 'hours', parseFloat(e.target.value) || 0)}
+                        className="flex-1 px-4 py-3 rounded-lg text-2xl font-600 text-center"
+                        style={{ 
+                          background: 'var(--neutral-100)',
+                          border: '1px solid var(--border-default)',
+                          color: 'var(--text-primary)'
+                        }}
                       />
                       <VoiceInput
                         onTranscript={(text) => {
                           const number = parseFloat(text.replace(/[^\d.]/g, ''));
                           if (!isNaN(number) && number >= 0 && number <= 24) {
-                            updateCrewEntry(index, 'hours', number);
+                            updateCrewEntry(0, 'hours', number);
                           }
                         }}
                         className="flex-shrink-0"
                       />
                     </div>
                   </div>
-                </div>
-              ))}
+                </>
+              ) : (
+                <>
+                  <div className="flex justify-between items-center mb-4">
+                    <h2 className="font-display font-600" style={{ color: 'var(--text-primary)' }}>
+                      Team hours
+                    </h2>
+                    <button
+                      onClick={addCrewMember}
+                      className="text-sm font-600"
+                      style={{ color: 'var(--orange-500)' }}
+                    >
+                      + Add person
+                    </button>
+                  </div>
 
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <div className="flex justify-between items-center text-lg font-semibold">
-                  <span>Total hours</span>
-                  <span>{crewEntries.reduce((sum, e) => sum + (e.hours || 0), 0)}</span>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
+                  {crewEntries.map((entry, index) => (
+                    <div 
+                      key={index} 
+                      className="mb-4 pb-4 last:mb-0 last:pb-0"
+                      style={{ borderBottom: index < crewEntries.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}
+                    >
+                      <div className="flex justify-between items-start mb-3">
+                        <label className="text-sm font-500" style={{ color: 'var(--text-secondary)' }}>
+                          Person {index + 1}
+                        </label>
+                        {crewEntries.length > 1 && (
+                          <button
+                            onClick={() => removeCrewEntry(index)}
+                            className="text-sm"
+                            style={{ color: 'var(--error)' }}
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
 
-        {/* Submit Button */}
-        <button
-          onClick={handleSubmit}
-          disabled={!selectedJob || crewEntries.some(e => !e.employeeId)}
-          className="w-full bg-[#ea580c] text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-[#c2410c] transition-colors"
-        >
-          Submit for approval
-        </button>
+                      <select
+                        value={entry.employeeId}
+                        onChange={(e) => updateCrewEntry(index, 'employeeId', e.target.value)}
+                        className="w-full px-4 py-3 rounded-lg mb-3 font-500"
+                        style={{ 
+                          background: 'var(--neutral-100)',
+                          border: '1px solid var(--border-default)',
+                          color: 'var(--text-primary)'
+                        }}
+                      >
+                        <option value="">Select team member</option>
+                        {teamMembers.map(emp => (
+                          <option key={emp.id} value={emp.id}>
+                            {emp.name}
+                          </option>
+                        ))}
+                      </select>
 
-        <p className="text-center text-sm text-gray-500 mt-4">
-          Entries will be reviewed and approved
-        </p>
-      </div>
+                      <div>
+                        <label className="block text-sm mb-2" style={{ color: 'var(--text-muted)' }}>
+                          Hours worked
+                        </label>
+                        <div className="flex gap-2">
+                          <input
+                            type="number"
+                            step="0.5"
+                            min="0"
+                            max="24"
+                            value={entry.hours}
+                            onChange={(e) => updateCrewEntry(index, 'hours', parseFloat(e.target.value) || 0)}
+                            className="flex-1 px-4 py-3 rounded-lg font-500"
+                            style={{ 
+                              background: 'var(--neutral-100)',
+                              border: '1px solid var(--border-default)',
+                              color: 'var(--text-primary)'
+                            }}
+                          />
+                          <VoiceInput
+                            onTranscript={(text) => {
+                              const number = parseFloat(text.replace(/[^\d.]/g, ''));
+                              if (!isNaN(number) && number >= 0 && number <= 24) {
+                                updateCrewEntry(index, 'hours', number);
+                              }
+                            }}
+                            className="flex-shrink-0"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  <div 
+                    className="mt-4 pt-4"
+                    style={{ borderTop: '1px solid var(--border-subtle)' }}
+                  >
+                    <div className="flex justify-between items-center font-display font-600">
+                      <span style={{ color: 'var(--text-primary)' }}>Total hours</span>
+                      <span style={{ color: 'var(--text-primary)' }}>
+                        {crewEntries.reduce((sum, e) => sum + (e.hours || 0), 0)}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Submit button */}
+            <button
+              onClick={handleSubmit}
+              disabled={!selectedJob || crewEntries.some(e => !e.employeeId)}
+              className="w-full py-3 rounded-xl font-600 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              style={{ background: 'var(--orange-500)' }}
+            >
+              Submit for approval
+            </button>
+
+            <p 
+              className="text-center text-sm mt-4"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              Entries will be reviewed and approved
+            </p>
+          </div>
         </div>
 
         <MobileNav />

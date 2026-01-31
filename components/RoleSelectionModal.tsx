@@ -10,6 +10,7 @@ export interface DemoUser {
   role: UserRole;
   title: string;
   description: string;
+  initial: string;
 }
 
 const demoUsers: DemoUser[] = [
@@ -18,28 +19,32 @@ const demoUsers: DemoUser[] = [
     name: 'Bruce Akerley',
     role: 'owner',
     title: 'Owner',
-    description: 'Full admin access • Approvals • Billing milestones • All features'
+    description: 'Jobs · Approvals · Billing · Tracking',
+    initial: 'BA'
   },
   {
     id: 'office-manager-1',
     name: 'Lesley Shaw',
     role: 'office_manager',
     title: 'Office Manager',
-    description: 'Admin access • Approvals • Mark as billed • Archive projects'
+    description: 'Approvals · Billing',
+    initial: 'LS'
   },
   {
     id: 'project-manager-1',
     name: 'Rich Frampton',
     role: 'project_manager',
     title: 'Project Manager',
-    description: 'Approvals • T&M • Crew time • Billing milestones • Fieldwire'
+    description: 'Jobs · Time · Expenses · T&M',
+    initial: 'RF'
   },
   {
     id: 'field-staff-1',
     name: 'John Smith',
     role: 'field_staff',
     title: 'Field Staff',
-    description: 'Own time & expenses • T&M • View projects • Fieldwire links'
+    description: 'Time · Expenses · Job assignments',
+    initial: 'JS'
   }
 ];
 
@@ -52,7 +57,6 @@ export default function RoleSelectionModal() {
     setMounted(true);
   }, []);
 
-  // Handle ESC key
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -63,7 +67,6 @@ export default function RoleSelectionModal() {
 
     if (showRoleModal) {
       document.addEventListener('keydown', handleEsc);
-      // Prevent body scroll when modal is open
       document.body.style.overflow = 'hidden';
     }
 
@@ -75,7 +78,6 @@ export default function RoleSelectionModal() {
 
   const handleSelect = () => {
     if (!selectedUser) return;
-
     const user = demoUsers.find(u => u.id === selectedUser);
     if (user) {
       setRole(user.role, user.id, user.name);
@@ -90,105 +92,148 @@ export default function RoleSelectionModal() {
   if (!showRoleModal || !mounted) return null;
 
   const modalContent = (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4" onClick={handleBackdropClick}>
+    <div 
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4"
+      style={{ background: 'oklch(15% 0.03 250 / 0.85)', backdropFilter: 'blur(4px)' }}
+      onClick={handleBackdropClick}
+    >
       <div
         className="relative origin-center"
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: '400px',
-          height: '820px',
-          transform: 'scale(min(1, (100vh - 80px) / 820px, (100vw - 80px) / 400px))',
+          width: '380px',
+          height: '780px',
+          transform: 'scale(min(1, (100vh - 80px) / 780px, (100vw - 80px) / 380px))',
         }}
       >
         {/* Phone Frame */}
-        <div className="bg-black rounded-[3rem] p-3 shadow-2xl w-full h-full">
-          {/* Phone screen bezel */}
-          <div className="bg-gray-900 rounded-[2.5rem] p-2 h-full">
-            {/* Screen */}
-            <div className="relative bg-white rounded-[2rem] overflow-hidden h-full w-full">
-              {/* Top notch */}
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-black rounded-b-3xl z-50 w-[180px] h-[30px]">
-                <div className="flex items-center justify-center h-full gap-2">
-                  <div className="w-14 h-1 bg-gray-800 rounded-full"></div>
-                </div>
-              </div>
-
-              {/* Screen content */}
-              <div className="relative h-full w-full overflow-hidden bg-gray-50">
-                {/* Header - Akerley brand style */}
-                <div className="bg-[#1e3a5f] text-white px-6 pt-10 pb-4 sticky top-0 z-40">
-                  <div className="flex items-center justify-center">
-                    <img 
-                      src="/akerley-logo.png" 
-                      alt="Akerley Technologies" 
-                      className="h-10 brightness-0 invert"
-                    />
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="px-6 pt-6 pb-8 overflow-y-auto phone-content" style={{ height: 'calc(100% - 82px)' }}>
-          <h2 className="text-xl font-semibold mb-2">Sign in as:</h2>
-          <p className="text-sm text-gray-600 mb-6">
-            Choose a role to see the customized mobile experience
-          </p>
-
-          {/* Role Selection */}
-          <div className="space-y-3 mb-8">
-            {demoUsers.map((user) => (
-              <button
-                key={user.id}
-                onClick={() => setSelectedUser(user.id)}
-                className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
-                  selectedUser === user.id
-                    ? 'border-[#ea580c] bg-orange-50'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                }`}
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold text-gray-900">{user.name}</h3>
-                      {selectedUser === user.id && (
-                        <div className="w-5 h-5 bg-[#ea580c] rounded-full flex items-center justify-center">
-                          <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                          </svg>
-                        </div>
-                      )}
-                    </div>
-                    <p className="text-sm font-medium text-gray-700 mb-1">{user.title}</p>
-                    <p className="text-xs text-gray-500">{user.description}</p>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          {/* Sign In Button */}
-          <button
-            onClick={handleSelect}
-            disabled={!selectedUser}
-            className="w-full bg-[#ea580c] text-white py-4 rounded-lg font-semibold disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-[#c2410c] transition-colors mb-6"
+        <div 
+          className="rounded-[2.75rem] p-2 w-full h-full"
+          style={{ background: 'oklch(10% 0.02 250)' }}
+        >
+          {/* Screen */}
+          <div 
+            className="relative rounded-[2.25rem] overflow-hidden h-full w-full"
+            style={{ background: 'var(--surface-raised)' }}
           >
-            Sign in
-          </button>
+            {/* Top notch area */}
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 z-50 w-[140px] h-[28px] rounded-b-2xl" style={{ background: 'oklch(10% 0.02 250)' }} />
 
-          <p className="text-xs text-gray-500 text-center mb-8">
-            This is a demo environment. Different roles have access to different features based on their permissions.
-          </p>
-                </div>
+            {/* Header */}
+            <div 
+              className="px-6 pt-14 pb-6"
+              style={{ background: 'var(--navy-800)' }}
+            >
+              <img 
+                src="/akerley-logo.png" 
+                alt="Akerley Technologies" 
+                className="h-8 mb-4"
+                style={{ filter: 'brightness(0) invert(1)' }}
+              />
+              <h1 className="font-display text-2xl font-700 text-white">
+                Choose your role
+              </h1>
+            </div>
+
+            {/* Content */}
+            <div className="px-6 py-6 overflow-y-auto phone-content" style={{ height: 'calc(100% - 140px)' }}>
+              {/* Role Selection */}
+              <div className="space-y-3 mb-8">
+                {demoUsers.map((user) => {
+                  const isSelected = selectedUser === user.id;
+                  return (
+                    <button
+                      key={user.id}
+                      onClick={() => setSelectedUser(user.id)}
+                      className="w-full text-left p-4 rounded-xl transition-all duration-200"
+                      style={{ 
+                        background: isSelected ? 'var(--orange-50)' : 'var(--neutral-100)',
+                        border: `2px solid ${isSelected ? 'var(--orange-500)' : 'transparent'}`,
+                      }}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div 
+                          className="w-12 h-12 rounded-full flex items-center justify-center font-display font-600 text-sm"
+                          style={{ 
+                            background: isSelected ? 'var(--orange-500)' : 'var(--navy-600)',
+                            color: 'white'
+                          }}
+                        >
+                          {user.initial}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <h3 
+                              className="font-600"
+                              style={{ color: 'var(--text-primary)' }}
+                            >
+                              {user.name}
+                            </h3>
+                            {isSelected && (
+                              <svg 
+                                className="w-4 h-4 flex-shrink-0"
+                                style={{ color: 'var(--orange-500)' }}
+                                fill="currentColor" 
+                                viewBox="0 0 20 20"
+                              >
+                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                              </svg>
+                            )}
+                          </div>
+                          <p 
+                            className="text-sm font-500 mb-0.5"
+                            style={{ color: 'var(--text-secondary)' }}
+                          >
+                            {user.title}
+                          </p>
+                          <p 
+                            className="text-xs"
+                            style={{ color: 'var(--text-muted)' }}
+                          >
+                            {user.description}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
+
+              {/* Sign in button */}
+              <button
+                onClick={handleSelect}
+                disabled={!selectedUser}
+                className="w-full py-3 rounded-xl font-display font-600 text-white transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                style={{ 
+                  background: selectedUser ? 'var(--orange-500)' : 'var(--neutral-400)',
+                }}
+              >
+                Continue as {selectedUser ? demoUsers.find(u => u.id === selectedUser)?.name.split(' ')[0] : '...'}
+              </button>
+
+              <p 
+                className="text-xs text-center mt-6"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Different roles have different feature access
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Power button */}
-        <div className="absolute -right-1 top-32 w-1 h-16 bg-gray-700 rounded-l"></div>
-
-        {/* Volume buttons */}
-        <div className="absolute -left-1 top-28 w-1 h-8 bg-gray-700 rounded-r"></div>
-        <div className="absolute -left-1 top-40 w-1 h-12 bg-gray-700 rounded-r"></div>
+        {/* Physical buttons */}
+        <div 
+          className="absolute -right-0.5 top-28 w-1 h-14 rounded-l"
+          style={{ background: 'oklch(20% 0.02 250)' }}
+        />
+        <div 
+          className="absolute -left-0.5 top-24 w-1 h-8 rounded-r"
+          style={{ background: 'oklch(20% 0.02 250)' }}
+        />
+        <div 
+          className="absolute -left-0.5 top-36 w-1 h-12 rounded-r"
+          style={{ background: 'oklch(20% 0.02 250)' }}
+        />
       </div>
     </div>
   );

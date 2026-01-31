@@ -12,8 +12,8 @@ export default function MobilePage() {
     const role = getCurrentUserRole();
 
     if (role) {
-      // User has role, redirect to projects (new default)
-      router.push('/mobile/projects');
+      // User has role, redirect to jobs (new default)
+      router.push('/mobile/jobs');
     } else {
       // No role, redirect back to homepage for role selection
       router.push('/');

@@ -1,29 +1,153 @@
 'use client';
 
 import { useState } from 'react';
-import { mockJobs, mockTimeEntries, mockExpenses, mockTMTickets, calculateJobCosts, getEmployeeName, getJobNumber, getBillingStatusLabel, getBillingStatusColor, BillingStatus } from '@/lib/mockData';
+import { mockJobs, mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobNumber, getBillingStatusLabel, BillingStatus, BILLING_STAGES, getBillingStageIndex, mockEmployees, TimeEntry, Expense, TMTicket } from '@/lib/mockData';
 import Link from 'next/link';
 import { toast } from 'sonner';
+
+const getBillingStatusStyle = (status: BillingStatus) => {
+  switch (status) {
+    case 'not_started':
+      return { bg: 'var(--neutral-200)', color: 'var(--neutral-700)' };
+    case 'ready_for_50':
+      return { bg: 'var(--orange-100)', color: 'var(--orange-600)' };
+    case 'billed_50':
+      return { bg: 'var(--navy-100)', color: 'var(--navy-600)' };
+    case 'paid_50':
+      return { bg: 'var(--success-light)', color: 'var(--success)' };
+    case 'ready_for_final':
+      return { bg: 'var(--orange-100)', color: 'var(--orange-600)' };
+    case 'billed_final':
+      return { bg: 'var(--navy-100)', color: 'var(--navy-600)' };
+    case 'paid_final':
+      return { bg: 'var(--success-light)', color: 'var(--success)' };
+    case 'archived':
+      return { bg: 'var(--neutral-100)', color: 'var(--neutral-500)' };
+    default:
+      return { bg: 'var(--neutral-200)', color: 'var(--neutral-600)' };
+  }
+};
+
+type ModalType = 'time' | 'expense' | 'tm' | null;
 
 export default function Dashboard() {
   const [jobs, setJobs] = useState(mockJobs);
   const [selectedJob, setSelectedJob] = useState(jobs.filter(j => j.billingStatus !== 'archived')[0]?.id || '');
   
+  // Entry state
+  const [timeEntries, setTimeEntries] = useState<TimeEntry[]>(mockTimeEntries);
+  const [expenses, setExpenses] = useState<Expense[]>(mockExpenses);
+  const [tmTickets, setTMTickets] = useState<TMTicket[]>(mockTMTickets);
+  
+  // Modal state
+  const [activeModal, setActiveModal] = useState<ModalType>(null);
+  
+  // Form state
+  const [timeForm, setTimeForm] = useState({ employeeId: '', hours: '', date: new Date().toISOString().split('T')[0] });
+  const [expenseForm, setExpenseForm] = useState({ employeeId: '', amount: '', category: 'Materials', description: '', date: new Date().toISOString().split('T')[0] });
+  const [tmForm, setTMForm] = useState({ laborHours: '', materialItem: '', materialQty: '', materialCost: '', notes: '', date: new Date().toISOString().split('T')[0] });
+  
   const job = jobs.find(j => j.id === selectedJob);
-  const costs = calculateJobCosts(selectedJob);
-  const jobTimeEntries = mockTimeEntries.filter(t => t.jobId === selectedJob);
-  const jobExpenses = mockExpenses.filter(e => e.jobId === selectedJob);
-  const jobTMTickets = mockTMTickets.filter(t => t.jobId === selectedJob);
+  
+  // Calculate costs dynamically from state
+  const calculateCosts = (jobId: string) => {
+    const jobTimeEntries = timeEntries.filter(t => t.jobId === jobId);
+    const jobExpensesList = expenses.filter(e => e.jobId === jobId);
+    const jobTMList = tmTickets.filter(t => t.jobId === jobId);
+    
+    const laborCost = jobTimeEntries.reduce((sum, entry) => {
+      const employee = mockEmployees.find(e => e.id === entry.employeeId);
+      return sum + (entry.hours * (employee?.hourlyRate || 0));
+    }, 0);
+    
+    const expenseCost = jobExpensesList.reduce((sum, exp) => sum + exp.amount, 0);
+    
+    const materialCost = jobTMList.reduce((sum, ticket) => {
+      return sum + ticket.materials.reduce((matSum, mat) => matSum + (mat.quantity * mat.cost), 0);
+    }, 0);
+    
+    return {
+      labor: laborCost,
+      expenses: expenseCost,
+      materials: materialCost,
+      total: laborCost + expenseCost + materialCost,
+    };
+  };
+  
+  const costs = calculateCosts(selectedJob);
+  const jobTimeEntries = timeEntries.filter(t => t.jobId === selectedJob);
+  const jobExpenses = expenses.filter(e => e.jobId === selectedJob);
+  const jobTMTickets = tmTickets.filter(t => t.jobId === selectedJob);
 
   const budgetUtilization = job ? (costs.total / job.budget) * 100 : 0;
-  
-  // Filter out archived jobs for the selector
   const activeJobs = jobs.filter(j => j.billingStatus !== 'archived');
-
-  const handleExportExcel = () => {
-    toast.info('Excel export', {
-      description: 'In production, this would generate an Excel file with all job data.',
-    });
+  
+  // Add time entry
+  const handleAddTime = () => {
+    if (!timeForm.employeeId || !timeForm.hours) return;
+    
+    const newEntry: TimeEntry = {
+      id: `t${Date.now()}`,
+      employeeId: timeForm.employeeId,
+      jobId: selectedJob,
+      date: timeForm.date,
+      hours: parseFloat(timeForm.hours),
+      approved: false,
+      submittedBy: timeForm.employeeId,
+    };
+    
+    setTimeEntries([...timeEntries, newEntry]);
+    setTimeForm({ employeeId: '', hours: '', date: new Date().toISOString().split('T')[0] });
+    setActiveModal(null);
+    toast.success('Time entry added', { description: `${timeForm.hours} hours logged` });
+  };
+  
+  // Add expense
+  const handleAddExpense = () => {
+    if (!expenseForm.employeeId || !expenseForm.amount || !expenseForm.description) return;
+    
+    const newExpense: Expense = {
+      id: `ex${Date.now()}`,
+      employeeId: expenseForm.employeeId,
+      jobId: selectedJob,
+      date: expenseForm.date,
+      amount: parseFloat(expenseForm.amount),
+      category: expenseForm.category,
+      description: expenseForm.description,
+      approved: false,
+    };
+    
+    setExpenses([...expenses, newExpense]);
+    setExpenseForm({ employeeId: '', amount: '', category: 'Materials', description: '', date: new Date().toISOString().split('T')[0] });
+    setActiveModal(null);
+    toast.success('Expense added', { description: `$${expenseForm.amount} for ${expenseForm.description}` });
+  };
+  
+  // Add T&M ticket
+  const handleAddTM = () => {
+    if (!tmForm.laborHours && !tmForm.materialItem) return;
+    
+    const materials = tmForm.materialItem ? [{
+      item: tmForm.materialItem,
+      quantity: parseInt(tmForm.materialQty) || 1,
+      cost: parseFloat(tmForm.materialCost) || 0,
+    }] : [];
+    
+    const newTicket: TMTicket = {
+      id: `tm${Date.now()}`,
+      jobId: selectedJob,
+      date: tmForm.date,
+      submittedBy: 'e1', // Default to owner
+      laborHours: parseFloat(tmForm.laborHours) || 0,
+      materials,
+      notes: tmForm.notes,
+      approved: false,
+    };
+    
+    setTMTickets([...tmTickets, newTicket]);
+    setTMForm({ laborHours: '', materialItem: '', materialQty: '', materialCost: '', notes: '', date: new Date().toISOString().split('T')[0] });
+    setActiveModal(null);
+    toast.success('T&M ticket added', { description: tmForm.notes || 'New ticket created' });
   };
 
   const handleMarkReady50 = (jobId: string) => {
@@ -31,8 +155,8 @@ export default function Dashboard() {
     setJobs(jobs.map(j => 
       j.id === jobId ? { ...j, billingStatus: 'ready_for_50' as BillingStatus } : j
     ));
-    toast.success('Project marked ready for 50% billing', {
-      description: `Email notification sent to Lesley Shaw (Office Manager) for "${jobName}"`,
+    toast.success('Ready for 50% billing', {
+      description: `Lesley Shaw notified for "${jobName}"`,
     });
   };
 
@@ -41,387 +165,684 @@ export default function Dashboard() {
     setJobs(jobs.map(j => 
       j.id === jobId ? { ...j, billingStatus: 'ready_for_final' as BillingStatus } : j
     ));
-    toast.success('Project marked ready for final billing', {
-      description: `Email notification sent to Lesley Shaw (Office Manager) for "${jobName}"`,
+    toast.success('Ready for final billing', {
+      description: `Lesley Shaw notified for "${jobName}"`,
     });
   };
 
   const handleMarkBilled50 = (jobId: string) => {
-    const jobName = jobs.find(j => j.id === jobId)?.name;
     setJobs(jobs.map(j => 
       j.id === jobId ? { ...j, billingStatus: 'billed_50' as BillingStatus } : j
     ));
-    toast.success('50% billing marked complete', {
-      description: `Invoice recorded for "${jobName}"`,
-    });
+    toast.success('50% invoice sent');
+  };
+
+  const handleMarkPaid50 = (jobId: string) => {
+    setJobs(jobs.map(j => 
+      j.id === jobId ? { ...j, billingStatus: 'paid_50' as BillingStatus } : j
+    ));
+    toast.success('50% payment received');
   };
 
   const handleMarkBilledFinal = (jobId: string) => {
-    const jobName = jobs.find(j => j.id === jobId)?.name;
     setJobs(jobs.map(j => 
       j.id === jobId ? { ...j, billingStatus: 'billed_final' as BillingStatus } : j
     ));
-    toast.success('Final billing marked complete', {
-      description: `Invoice recorded for "${jobName}". You can now archive this project.`,
+    toast.success('Final invoice sent');
+  };
+
+  const handleMarkPaidFinal = (jobId: string) => {
+    setJobs(jobs.map(j => 
+      j.id === jobId ? { ...j, billingStatus: 'paid_final' as BillingStatus } : j
+    ));
+    toast.success('Payment received in full', {
+      description: 'You can now archive this job.',
     });
   };
 
-  const handleArchiveProject = (jobId: string) => {
+  const handleArchiveJob = (jobId: string) => {
     const jobName = jobs.find(j => j.id === jobId)?.name;
     setJobs(jobs.map(j => 
       j.id === jobId ? { ...j, billingStatus: 'archived' as BillingStatus, status: 'completed' as const } : j
     ));
-    // Select the first non-archived job
     const remainingJobs = jobs.filter(j => j.id !== jobId && j.billingStatus !== 'archived');
     if (remainingJobs.length > 0) {
       setSelectedJob(remainingJobs[0].id);
     }
-    toast.success('Project archived', {
-      description: `"${jobName}" has been archived and removed from the active project list.`,
+    toast.success('Job archived', {
+      description: `"${jobName}" removed from active list.`,
     });
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-8 py-4">
+      <header 
+        className="sticky top-0 z-40 px-8 py-4"
+        style={{ 
+          background: 'var(--surface-raised)',
+          borderBottom: '1px solid var(--border-subtle)'
+        }}
+      >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard">
-              <img 
-                src="/akerley-logo.png" 
-                alt="Akerley Technologies" 
-                className="h-10"
-              />
-            </Link>
-          </div>
-          <div className="flex items-center gap-4">
+          <Link href="/dashboard">
+            <img 
+              src="/akerley-logo.png" 
+              alt="Akerley Technologies" 
+              className="h-14"
+            />
+          </Link>
+          <nav className="flex items-center gap-6">
             <Link
               href="/dashboard/settings/integrations"
-              className="text-sm font-medium text-gray-700 hover:text-gray-900"
+              className="text-sm font-500 transition-colors"
+              style={{ color: 'var(--text-secondary)' }}
             >
               Integrations
             </Link>
-            <Link
-              href="/dashboard/settings"
-              className="text-sm font-medium text-gray-700 hover:text-gray-900"
-            >
-              Settings
-            </Link>
-          </div>
+          </nav>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto py-8 px-4">
-        {/* Top Bar: Navigation + CTA */}
-        <div className="flex items-center justify-between mb-8">
-          {/* Top Navigation - Business-wide views */}
-          <nav className="flex gap-8 border-b border-gray-300 pb-4">
-            <Link
-              href="/dashboard"
-              className="text-base font-semibold border-b-2 border-[#ea580c] pb-4 whitespace-nowrap -mb-px text-[#1e3a5f]"
+      <div className="max-w-7xl mx-auto py-8 px-6">
+        {/* Page Header */}
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <h1 
+              className="font-display text-fluid-lg font-700 mb-1"
+              style={{ color: 'var(--text-primary)' }}
             >
               Jobs overview
-            </Link>
-            <Link
-              href="/dashboard/approvals"
-              className="text-base font-medium text-gray-500 hover:text-gray-900 pb-4 whitespace-nowrap"
-            >
-              Approvals
-            </Link>
-            <Link
-              href="/dashboard/time-tracking"
-              className="text-base font-medium text-gray-500 hover:text-gray-900 pb-4 whitespace-nowrap"
-            >
-              Labor analysis
-            </Link>
-          </nav>
-
-          {/* Primary CTA with dropdown */}
-          <div className="relative group">
-            <Link
-              href="/dashboard/new-job"
-              className="inline-flex items-center px-6 py-3 bg-[#ea580c] text-white rounded-lg font-bold hover:bg-[#c2410c] transition-colors shadow-lg"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              New job
-            </Link>
-            <button
-              onClick={() => toast.info('Import feature', { description: 'In production, this would allow you to import job data from an Excel spreadsheet.' })}
-              className="ml-2 inline-flex items-center px-4 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
-              title="Import from Excel"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-              </svg>
-            </button>
+            </h1>
+            <p style={{ color: 'var(--text-secondary)' }}>
+              {activeJobs.length} active job{activeJobs.length !== 1 ? 's' : ''}
+            </p>
           </div>
+          <Link
+            href="/dashboard/new-job"
+            className="inline-flex items-center px-4 py-2 rounded-lg font-600 text-white transition-all"
+            style={{ background: 'var(--orange-500)' }}
+          >
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            New job
+          </Link>
         </div>
 
+        {/* Navigation Tabs */}
+        <nav 
+          className="flex gap-8 mb-8 pb-3"
+          style={{ borderBottom: '1px solid var(--border-subtle)' }}
+        >
+          <Link
+            href="/dashboard"
+            className="text-sm font-600 pb-3 -mb-3.5 transition-colors"
+            style={{ 
+              color: 'var(--orange-500)',
+              borderBottom: '2px solid var(--orange-500)'
+            }}
+          >
+            Overview
+          </Link>
+          <Link
+            href="/dashboard/approvals"
+            className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Approvals
+          </Link>
+          <Link
+            href="/dashboard/time-tracking"
+            className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Labor
+          </Link>
+        </nav>
+
         {/* Job Selector */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="flex justify-between items-center mb-3">
-            <label className="block text-sm font-medium text-gray-700">
-              Select job
-            </label>
-            <button
-              onClick={handleExportExcel}
-              className="inline-flex items-center px-4 py-2 text-gray-700 text-sm font-medium hover:text-gray-900 transition-colors"
-            >
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              Export to Excel
-            </button>
-          </div>
-          <div className="flex gap-3 items-center">
-            <select
-              value={selectedJob}
-              onChange={(e) => setSelectedJob(e.target.value)}
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#ea580c] focus:border-[#ea580c]"
-            >
-              {activeJobs.map(j => (
-                <option key={j.id} value={j.id}>
-                  {getJobNumber(j.id)} - {j.name} ({j.status})
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="mb-6">
+          <label 
+            className="block text-sm font-500 mb-2"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Select job
+          </label>
+          <select
+            value={selectedJob}
+            onChange={(e) => setSelectedJob(e.target.value)}
+            className="w-full max-w-md px-4 py-3 rounded-lg font-500 transition-colors"
+            style={{ 
+              background: 'var(--surface-raised)',
+              border: '1px solid var(--border-default)',
+              color: 'var(--text-primary)'
+            }}
+          >
+            {activeJobs.map(j => (
+              <option key={j.id} value={j.id}>
+                {getJobNumber(j.id)} — {j.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         {job && (
           <>
-            {/* Billing Status Banner */}
-            <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-              <div className="flex items-center justify-between">
+            {/* Billing Progress */}
+            <div 
+              className="rounded-xl overflow-hidden mb-8"
+              style={{ 
+                background: 'var(--surface-raised)',
+                border: '1px solid var(--border-subtle)'
+              }}
+            >
+              {/* Header with current status */}
+              <div 
+                className="px-6 py-4 flex items-center justify-between"
+                style={{ borderBottom: '1px solid var(--border-subtle)' }}
+              >
                 <div>
-                  <h2 className="text-lg font-semibold mb-1">Billing status</h2>
-                  <div className="flex items-center gap-3">
-                    <span className={`px-3 py-1.5 rounded-lg text-sm font-medium ${getBillingStatusColor(job.billingStatus)}`}>
-                      {getBillingStatusLabel(job.billingStatus)}
-                    </span>
-                  </div>
-                </div>
-                
-                {/* Billing Actions */}
-                <div className="flex gap-3">
-                  {job.billingStatus === 'not_started' && (
-                    <button
-                      onClick={() => handleMarkReady50(job.id)}
-                      className="px-4 py-2 bg-[#ea580c] text-white rounded-lg font-medium hover:bg-[#c2410c] transition-colors flex items-center gap-2"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                      </svg>
-                      Mark ready for 50% billing
-                    </button>
-                  )}
-                  
-                  {job.billingStatus === 'ready_for_50' && (
-                    <button
-                      onClick={() => handleMarkBilled50(job.id)}
-                      className="px-4 py-2 bg-[#1e3a5f] text-white rounded-lg font-medium hover:bg-[#15293f] transition-colors flex items-center gap-2"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      Mark 50% as billed
-                    </button>
-                  )}
-                  
-                  {job.billingStatus === 'billed_50' && (
-                    <button
-                      onClick={() => handleMarkReadyFinal(job.id)}
-                      className="px-4 py-2 bg-[#ea580c] text-white rounded-lg font-medium hover:bg-[#c2410c] transition-colors flex items-center gap-2"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                      </svg>
-                      Mark ready for final billing
-                    </button>
-                  )}
-                  
-                  {job.billingStatus === 'ready_for_final' && (
-                    <button
-                      onClick={() => handleMarkBilledFinal(job.id)}
-                      className="px-4 py-2 bg-[#1e3a5f] text-white rounded-lg font-medium hover:bg-[#15293f] transition-colors flex items-center gap-2"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      Mark final as billed
-                    </button>
-                  )}
-                  
-                  {job.billingStatus === 'billed_final' && (
-                    <button
-                      onClick={() => handleArchiveProject(job.id)}
-                      className="px-4 py-2 bg-gray-600 text-white rounded-lg font-medium hover:bg-gray-700 transition-colors flex items-center gap-2"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                      </svg>
-                      Archive project
-                    </button>
-                  )}
-                </div>
-              </div>
-              
-              {/* Billing workflow info */}
-              {(job.billingStatus === 'ready_for_50' || job.billingStatus === 'ready_for_final') && (
-                <div className="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-lg">
-                  <p className="text-sm text-orange-800">
-                    <strong>Awaiting office action:</strong> Lesley Shaw has been notified to create the invoice in the external billing system.
+                  <p className="text-sm font-500 mb-1" style={{ color: 'var(--text-muted)' }}>
+                    Billing progress
+                  </p>
+                  <p className="font-display text-lg font-600" style={{ color: 'var(--text-primary)' }}>
+                    {getBillingStatusLabel(job.billingStatus)}
                   </p>
                 </div>
-              )}
-            </div>
-
-            {/* Job-Specific Navigation */}
-            <div className="mb-6 pb-3 border-b border-gray-300">
-              <nav className="flex gap-5 overflow-x-auto">
-                <button className="text-sm font-semibold border-b-2 border-[#ea580c] pb-2 whitespace-nowrap -mb-px text-[#1e3a5f]">
-                  Overview
-                </button>
-                <button
-                  disabled
-                  className="text-sm font-medium text-gray-400 pb-2 whitespace-nowrap cursor-not-allowed"
-                  title="Coming in full version"
+                <div 
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full"
+                  style={{ background: 'var(--neutral-100)' }}
                 >
-                  Labor
-                </button>
-                <button
-                  disabled
-                  className="text-sm font-medium text-gray-400 pb-2 whitespace-nowrap cursor-not-allowed"
-                  title="Coming in full version"
-                >
-                  Material & Tools
-                </button>
-                <button
-                  disabled
-                  className="text-sm font-medium text-gray-400 pb-2 whitespace-nowrap cursor-not-allowed"
-                  title="Coming in full version"
-                >
-                  Committed Costs
-                </button>
-                <button
-                  disabled
-                  className="text-sm font-medium text-gray-400 pb-2 whitespace-nowrap cursor-not-allowed"
-                  title="Coming in full version"
-                >
-                  Rentals
-                </button>
-              </nav>
-            </div>
-
-            {/* Job Info Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-sm font-medium text-gray-600 mb-2">Budget</h3>
-                <p className="text-3xl font-bold">${job.budget.toLocaleString()}</p>
-                <p className="text-sm text-gray-500 mt-1">{job.client}</p>
+                  <span className="text-sm font-600" style={{ color: 'var(--text-primary)' }}>
+                    {getBillingStageIndex(job.billingStatus) + 1}
+                  </span>
+                  <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    of {BILLING_STAGES.length}
+                  </span>
+                </div>
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-sm font-medium text-gray-600 mb-2">Total costs</h3>
-                <p className="text-3xl font-bold">${costs.total.toLocaleString()}</p>
-                <p className="text-sm text-gray-500 mt-1">
-                  <span className={budgetUtilization > 90 ? 'text-red-600' : budgetUtilization > 75 ? 'text-yellow-600' : 'text-green-600'}>
-                    {budgetUtilization.toFixed(1)}% of budget
-                  </span>
+              {/* Visual timeline */}
+              <div className="px-6 py-5">
+                <div className="flex items-center gap-1">
+                  {BILLING_STAGES.map((stage, index) => {
+                    const currentIndex = getBillingStageIndex(job.billingStatus);
+                    const isComplete = index < currentIndex;
+                    const isCurrent = index === currentIndex;
+                    const isPending = index > currentIndex;
+                    
+                    // Determine color
+                    let bgColor = 'var(--neutral-200)';
+                    if (isComplete) bgColor = 'var(--success)';
+                    if (isCurrent) {
+                      if (job.billingStatus.includes('ready')) bgColor = 'var(--orange-500)';
+                      else if (job.billingStatus.includes('paid')) bgColor = 'var(--success)';
+                      else if (job.billingStatus === 'archived') bgColor = 'var(--neutral-400)';
+                      else bgColor = 'var(--navy-500)';
+                    }
+                    
+                    return (
+                      <div key={stage.key} className="flex-1 flex flex-col items-center gap-2">
+                        {/* Progress segment */}
+                        <div 
+                          className="w-full h-2 rounded-full transition-all duration-300"
+                          style={{ background: bgColor }}
+                        />
+                        {/* Label - only show for key milestones */}
+                        {(index === 0 || index === 3 || index === 6 || index === 7) && (
+                          <p 
+                            className="text-xs whitespace-nowrap"
+                            style={{ 
+                              color: isPending ? 'var(--text-muted)' : 'var(--text-secondary)',
+                              fontWeight: isCurrent ? 600 : 400
+                            }}
+                          >
+                            {index === 0 && 'Start'}
+                            {index === 3 && '50% paid'}
+                            {index === 6 && 'Paid'}
+                            {index === 7 && 'Done'}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Next action card */}
+              <div 
+                className="mx-6 mb-6 p-4 rounded-xl flex items-center justify-between gap-4"
+                style={{ 
+                  background: job.billingStatus === 'paid_final' 
+                    ? 'var(--success-light)' 
+                    : job.billingStatus.includes('ready') 
+                      ? 'var(--orange-50)'
+                      : 'var(--neutral-100)'
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  {/* Status icon */}
+                  <div 
+                    className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                    style={{ 
+                      background: job.billingStatus === 'paid_final'
+                        ? 'var(--success)'
+                        : job.billingStatus.includes('ready')
+                          ? 'var(--orange-500)'
+                          : job.billingStatus.includes('paid')
+                            ? 'var(--success)'
+                            : 'var(--navy-500)'
+                    }}
+                  >
+                    {job.billingStatus === 'paid_final' ? (
+                      <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                    ) : job.billingStatus.includes('ready') ? (
+                      <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    ) : job.billingStatus.includes('billed') ? (
+                      <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    ) : (
+                      <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                      </svg>
+                    )}
+                  </div>
+                  
+                  <div>
+                    <p className="font-600 text-sm" style={{ color: 'var(--text-primary)' }}>
+                      {job.billingStatus === 'not_started' && 'Ready to start'}
+                      {job.billingStatus === 'ready_for_50' && 'Waiting for 50% invoice'}
+                      {job.billingStatus === 'billed_50' && 'Waiting for 50% payment'}
+                      {job.billingStatus === 'paid_50' && '50% milestone complete'}
+                      {job.billingStatus === 'ready_for_final' && 'Waiting for final invoice'}
+                      {job.billingStatus === 'billed_final' && 'Waiting for final payment'}
+                      {job.billingStatus === 'paid_final' && 'All payments received'}
+                    </p>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      {job.billingStatus === 'not_started' && 'Mark ready when rough-in is complete'}
+                      {job.billingStatus === 'ready_for_50' && 'Send invoice then mark as billed'}
+                      {job.billingStatus === 'billed_50' && 'Mark paid when payment is received'}
+                      {job.billingStatus === 'paid_50' && 'Ready to proceed to final billing'}
+                      {job.billingStatus === 'ready_for_final' && 'Send final invoice then mark as billed'}
+                      {job.billingStatus === 'billed_final' && 'Mark paid when final payment is received'}
+                      {job.billingStatus === 'paid_final' && 'This job can now be archived'}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Action button */}
+                {job.billingStatus === 'not_started' && (
+                  <button
+                    onClick={() => handleMarkReady50(job.id)}
+                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
+                    style={{ background: 'var(--orange-500)' }}
+                  >
+                    Mark ready for 50%
+                  </button>
+                )}
+                {job.billingStatus === 'ready_for_50' && (
+                  <button
+                    onClick={() => handleMarkBilled50(job.id)}
+                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
+                    style={{ background: 'var(--navy-600)' }}
+                  >
+                    Mark 50% billed
+                  </button>
+                )}
+                {job.billingStatus === 'billed_50' && (
+                  <button
+                    onClick={() => handleMarkPaid50(job.id)}
+                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
+                    style={{ background: 'var(--success)' }}
+                  >
+                    Mark 50% paid
+                  </button>
+                )}
+                {job.billingStatus === 'paid_50' && (
+                  <button
+                    onClick={() => handleMarkReadyFinal(job.id)}
+                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
+                    style={{ background: 'var(--orange-500)' }}
+                  >
+                    Mark ready for final
+                  </button>
+                )}
+                {job.billingStatus === 'ready_for_final' && (
+                  <button
+                    onClick={() => handleMarkBilledFinal(job.id)}
+                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
+                    style={{ background: 'var(--navy-600)' }}
+                  >
+                    Mark final billed
+                  </button>
+                )}
+                {job.billingStatus === 'billed_final' && (
+                  <button
+                    onClick={() => handleMarkPaidFinal(job.id)}
+                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
+                    style={{ background: 'var(--success)' }}
+                  >
+                    Mark paid in full
+                  </button>
+                )}
+                {job.billingStatus === 'paid_final' && (
+                  <button
+                    onClick={() => handleArchiveJob(job.id)}
+                    className="px-4 py-2 rounded-lg font-600 text-sm transition-colors flex-shrink-0"
+                    style={{ 
+                      background: 'white',
+                      color: 'var(--text-primary)',
+                      border: '1px solid var(--border-default)'
+                    }}
+                  >
+                    Archive job
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Metrics Row */}
+            <div className="grid grid-cols-3 gap-6 mb-8">
+              <div 
+                className="p-6 rounded-xl"
+                style={{ 
+                  background: 'var(--surface-raised)',
+                  border: '1px solid var(--border-subtle)'
+                }}
+              >
+                <p 
+                  className="text-sm font-500 mb-1"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Budget
+                </p>
+                <p 
+                  className="font-display text-3xl font-700"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  ${job.budget.toLocaleString()}
+                </p>
+                <p 
+                  className="text-sm mt-1"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  {job.client}
                 </p>
               </div>
 
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-sm font-medium text-gray-600 mb-2">Remaining</h3>
-                <p className="text-3xl font-bold">${(job.budget - costs.total).toLocaleString()}</p>
-                <div className="mt-3 bg-gray-200 rounded-full h-2">
+              <div 
+                className="p-6 rounded-xl"
+                style={{ 
+                  background: 'var(--surface-raised)',
+                  border: '1px solid var(--border-subtle)'
+                }}
+              >
+                <p 
+                  className="text-sm font-500 mb-1"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Total costs
+                </p>
+                <p 
+                  className="font-display text-3xl font-700"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  ${costs.total.toLocaleString()}
+                </p>
+                <p 
+                  className="text-sm mt-1"
+                  style={{ 
+                    color: budgetUtilization > 90 ? 'var(--error)' : budgetUtilization > 75 ? 'var(--warning)' : 'var(--success)'
+                  }}
+                >
+                  {budgetUtilization.toFixed(0)}% of budget
+                </p>
+              </div>
+
+              <div 
+                className="p-6 rounded-xl"
+                style={{ 
+                  background: 'var(--surface-raised)',
+                  border: '1px solid var(--border-subtle)'
+                }}
+              >
+                <p 
+                  className="text-sm font-500 mb-1"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Remaining
+                </p>
+                <p 
+                  className="font-display text-3xl font-700"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  ${(job.budget - costs.total).toLocaleString()}
+                </p>
+                <div 
+                  className="mt-3 h-2 rounded-full overflow-hidden"
+                  style={{ background: 'var(--neutral-200)' }}
+                >
                   <div
-                    className={`h-2 rounded-full ${budgetUtilization > 90 ? 'bg-red-500' : budgetUtilization > 75 ? 'bg-yellow-500' : 'bg-green-500'}`}
-                    style={{ width: `${Math.min(budgetUtilization, 100)}%` }}
+                    className="h-full rounded-full transition-all"
+                    style={{ 
+                      width: `${Math.min(budgetUtilization, 100)}%`,
+                      background: budgetUtilization > 90 ? 'var(--error)' : budgetUtilization > 75 ? 'var(--warning)' : 'var(--success)'
+                    }}
                   />
                 </div>
               </div>
             </div>
 
+            {/* Quick actions */}
+            <div className="flex gap-3 mb-8">
+              <button
+                onClick={() => setActiveModal('time')}
+                className="flex-1 flex items-center gap-3 p-4 rounded-xl transition-colors"
+                style={{ 
+                  background: 'var(--surface-raised)',
+                  border: '1px solid var(--border-subtle)'
+                }}
+              >
+                <div 
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--navy-100)' }}
+                >
+                  <svg className="w-5 h-5" style={{ color: 'var(--navy-600)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div className="text-left">
+                  <p className="font-600 text-sm" style={{ color: 'var(--text-primary)' }}>Add time</p>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{jobTimeEntries.length} entries</p>
+                </div>
+              </button>
+              
+              <button
+                onClick={() => setActiveModal('expense')}
+                className="flex-1 flex items-center gap-3 p-4 rounded-xl transition-colors"
+                style={{ 
+                  background: 'var(--surface-raised)',
+                  border: '1px solid var(--border-subtle)'
+                }}
+              >
+                <div 
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--orange-100)' }}
+                >
+                  <svg className="w-5 h-5" style={{ color: 'var(--orange-600)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                </div>
+                <div className="text-left">
+                  <p className="font-600 text-sm" style={{ color: 'var(--text-primary)' }}>Add expense</p>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{jobExpenses.length} items</p>
+                </div>
+              </button>
+              
+              <button
+                onClick={() => setActiveModal('tm')}
+                className="flex-1 flex items-center gap-3 p-4 rounded-xl transition-colors"
+                style={{ 
+                  background: 'var(--surface-raised)',
+                  border: '1px solid var(--border-subtle)'
+                }}
+              >
+                <div 
+                  className="w-10 h-10 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--success-light)' }}
+                >
+                  <svg className="w-5 h-5" style={{ color: 'var(--success)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
+                <div className="text-left">
+                  <p className="font-600 text-sm" style={{ color: 'var(--text-primary)' }}>Add T&M</p>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{jobTMTickets.length} tickets</p>
+                </div>
+              </button>
+            </div>
+
             {/* Cost Breakdown */}
-            <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-              <h2 className="text-lg font-semibold mb-4">Cost breakdown</h2>
-              <div className="grid grid-cols-3 gap-6">
+            <div 
+              className="rounded-xl p-6 mb-8"
+              style={{ 
+                background: 'var(--surface-raised)',
+                border: '1px solid var(--border-subtle)'
+              }}
+            >
+              <h2 
+                className="font-display text-lg font-600 mb-6"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                Cost breakdown
+              </h2>
+              <div className="grid grid-cols-3 gap-8">
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Labor</p>
-                  <p className="text-2xl font-bold">${costs.labor.toLocaleString()}</p>
-                  <p className="text-xs text-gray-500 mt-1">{jobTimeEntries.length} entries</p>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Labor</p>
+                  <p className="font-display text-2xl font-700" style={{ color: 'var(--text-primary)' }}>
+                    ${costs.labor.toLocaleString()}
+                  </p>
+                  <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+                    {jobTimeEntries.length} entries
+                  </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Materials</p>
-                  <p className="text-2xl font-bold">${costs.materials.toLocaleString()}</p>
-                  <p className="text-xs text-gray-500 mt-1">{jobTMTickets.length} tickets</p>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Materials</p>
+                  <p className="font-display text-2xl font-700" style={{ color: 'var(--text-primary)' }}>
+                    ${costs.materials.toLocaleString()}
+                  </p>
+                  <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+                    {jobTMTickets.length} tickets
+                  </p>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 mb-1">Expenses</p>
-                  <p className="text-2xl font-bold">${costs.expenses.toLocaleString()}</p>
-                  <p className="text-xs text-gray-500 mt-1">{jobExpenses.length} items</p>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Expenses</p>
+                  <p className="font-display text-2xl font-700" style={{ color: 'var(--text-primary)' }}>
+                    ${costs.expenses.toLocaleString()}
+                  </p>
+                  <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+                    {jobExpenses.length} items
+                  </p>
                 </div>
               </div>
             </div>
 
             {/* Fieldwire Link */}
             {job.fieldwireUrl && (
-              <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-                <h2 className="text-lg font-semibold mb-4">Project documents</h2>
-                <button
-                  onClick={() => toast.success('Link to Fieldwire for project documents', { description: `Opening ${job.name} in Fieldwire...` })}
-                  className="flex items-center justify-between p-4 bg-gray-50 border border-gray-200 rounded-lg w-full hover:bg-gray-100 transition-colors"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                    </div>
-                    <div className="text-left">
-                      <p className="font-medium text-gray-900">Open in Fieldwire</p>
-                      <p className="text-sm text-gray-500">View plans, photos, tasks, and project documents</p>
-                    </div>
+              <button
+                onClick={() => toast.success('Opening Fieldwire', { description: job.name })}
+                className="w-full mb-8 flex items-center justify-between p-4 rounded-xl transition-colors"
+                style={{ 
+                  background: 'var(--navy-50)',
+                  border: '1px solid var(--navy-200)'
+                }}
+              >
+                <div className="flex items-center gap-4">
+                  <div 
+                    className="w-12 h-12 rounded-lg flex items-center justify-center"
+                    style={{ background: 'var(--navy-100)' }}
+                  >
+                    <svg 
+                      className="w-6 h-6"
+                      style={{ color: 'var(--navy-600)' }}
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
                   </div>
-                  <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </button>
-              </div>
+                  <div className="text-left">
+                    <p className="font-600" style={{ color: 'var(--navy-800)' }}>
+                      Fieldwire documents
+                    </p>
+                    <p className="text-sm" style={{ color: 'var(--navy-500)' }}>
+                      Plans, photos & tasks
+                    </p>
+                  </div>
+                </div>
+                <svg 
+                  className="w-5 h-5"
+                  style={{ color: 'var(--navy-400)' }}
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+              </button>
             )}
 
-            {/* Recent Time Entries */}
-            <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-              <h2 className="text-lg font-semibold mb-4">Recent time entries</h2>
+            {/* Time Entries Table */}
+            <div 
+              className="rounded-xl overflow-hidden mb-8"
+              style={{ 
+                background: 'var(--surface-raised)',
+                border: '1px solid var(--border-subtle)'
+              }}
+            >
+              <div className="px-6 py-4" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                <h2 className="font-display font-600" style={{ color: 'var(--text-primary)' }}>
+                  Recent time entries
+                </h2>
+              </div>
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Employee</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Date</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Hours</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Status</th>
+                    <tr style={{ background: 'var(--neutral-100)' }}>
+                      <th className="text-left py-3 px-6 text-xs font-600 uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Employee</th>
+                      <th className="text-left py-3 px-6 text-xs font-600 uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Date</th>
+                      <th className="text-left py-3 px-6 text-xs font-600 uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Hours</th>
+                      <th className="text-left py-3 px-6 text-xs font-600 uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {jobTimeEntries.length > 0 ? jobTimeEntries.map(entry => (
-                      <tr key={entry.id} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-3 px-4">{getEmployeeName(entry.employeeId)}</td>
-                        <td className="py-3 px-4">{new Date(entry.date).toLocaleDateString()}</td>
-                        <td className="py-3 px-4">{entry.hours} hrs</td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${entry.approved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
+                      <tr key={entry.id} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                        <td className="py-4 px-6 font-500" style={{ color: 'var(--text-primary)' }}>{getEmployeeName(entry.employeeId)}</td>
+                        <td className="py-4 px-6" style={{ color: 'var(--text-secondary)' }}>{new Date(entry.date).toLocaleDateString()}</td>
+                        <td className="py-4 px-6 font-600" style={{ color: 'var(--text-primary)' }}>{entry.hours} hrs</td>
+                        <td className="py-4 px-6">
+                          <span 
+                            className="px-2 py-1 rounded-md text-xs font-600"
+                            style={entry.approved 
+                              ? { background: 'var(--success-light)', color: 'var(--success)' }
+                              : { background: 'var(--warning-light)', color: 'var(--warning)' }
+                            }
+                          >
                             {entry.approved ? 'Approved' : 'Pending'}
                           </span>
                         </td>
                       </tr>
                     )) : (
                       <tr>
-                        <td colSpan={4} className="py-8 text-center text-gray-500">
+                        <td colSpan={4} className="py-12 text-center" style={{ color: 'var(--text-muted)' }}>
                           No time entries for this job
                         </td>
                       </tr>
@@ -430,101 +851,46 @@ export default function Dashboard() {
                 </table>
               </div>
             </div>
-
-            {/* Recent Expenses */}
-            <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-              <h2 className="text-lg font-semibold mb-4">Recent expenses</h2>
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Employee</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Category</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Description</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Amount</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {jobExpenses.length > 0 ? jobExpenses.map(expense => (
-                      <tr key={expense.id} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-3 px-4">{getEmployeeName(expense.employeeId)}</td>
-                        <td className="py-3 px-4">{expense.category}</td>
-                        <td className="py-3 px-4">{expense.description}</td>
-                        <td className="py-3 px-4">${expense.amount.toFixed(2)}</td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${expense.approved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                            {expense.approved ? 'Approved' : 'Pending'}
-                          </span>
-                        </td>
-                      </tr>
-                    )) : (
-                      <tr>
-                        <td colSpan={5} className="py-8 text-center text-gray-500">
-                          No expenses for this job
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* T&M Tickets */}
-            {job.type === 'T&M' && (
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h2 className="text-lg font-semibold mb-4">T&M tickets</h2>
-                <div className="space-y-4">
-                  {jobTMTickets.length > 0 ? jobTMTickets.map(ticket => {
-                    const materialTotal = ticket.materials.reduce((sum, m) => sum + (m.quantity * m.cost), 0);
-                    return (
-                      <div key={ticket.id} className="border border-gray-200 rounded-lg p-4">
-                        <div className="flex justify-between items-start mb-3">
-                          <div>
-                            <p className="font-medium">{new Date(ticket.date).toLocaleDateString()}</p>
-                            <p className="text-sm text-gray-600">Submitted by {getEmployeeName(ticket.submittedBy)}</p>
-                          </div>
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${ticket.approved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}`}>
-                            {ticket.approved ? 'Approved' : 'Pending'}
-                          </span>
-                        </div>
-                        <p className="text-sm text-gray-700 mb-3">{ticket.notes}</p>
-                        <div className="grid grid-cols-2 gap-4 text-sm">
-                          <div>
-                            <span className="text-gray-600">Labor: </span>
-                            <span className="font-medium">{ticket.laborHours} hrs</span>
-                          </div>
-                          <div>
-                            <span className="text-gray-600">Materials: </span>
-                            <span className="font-medium">${materialTotal.toFixed(2)}</span>
-                          </div>
-                        </div>
-                        {ticket.signedBy && (
-                          <p className="text-xs text-gray-500 mt-2">Signed by: {ticket.signedBy}</p>
-                        )}
-                      </div>
-                    );
-                  }) : (
-                    <p className="text-center text-gray-500 py-8">No T&M tickets for this job</p>
-                  )}
-                </div>
-              </div>
-            )}
           </>
         )}
 
         {activeJobs.length === 0 && (
-          <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-            <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">All projects archived</h3>
-            <p className="text-gray-500 mb-4">Create a new job to get started</p>
+          <div 
+            className="rounded-xl p-16 text-center"
+            style={{ 
+              background: 'var(--surface-raised)',
+              border: '1px solid var(--border-subtle)'
+            }}
+          >
+            <div 
+              className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4"
+              style={{ background: 'var(--neutral-100)' }}
+            >
+              <svg 
+                className="w-8 h-8"
+                style={{ color: 'var(--text-muted)' }}
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 
+              className="font-display text-lg font-600 mb-2"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              All jobs archived
+            </h3>
+            <p className="mb-6" style={{ color: 'var(--text-muted)' }}>
+              Create a new job to get started
+            </p>
             <Link
               href="/dashboard/new-job"
-              className="inline-flex items-center px-6 py-3 bg-[#ea580c] text-white rounded-lg font-bold hover:bg-[#c2410c] transition-colors"
+              className="inline-flex items-center px-6 py-3 rounded-lg font-600 text-white"
+              style={{ background: 'var(--orange-500)' }}
             >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
               New job
@@ -532,6 +898,304 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      {/* Entry Modals */}
+      {activeModal && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'oklch(15% 0.03 250 / 0.6)', backdropFilter: 'blur(4px)' }}
+          onClick={() => setActiveModal(null)}
+        >
+          <div 
+            className="w-full max-w-md rounded-xl overflow-hidden"
+            style={{ background: 'var(--surface-raised)' }}
+            onClick={e => e.stopPropagation()}
+          >
+            {/* Time Entry Modal */}
+            {activeModal === 'time' && (
+              <>
+                <div 
+                  className="px-6 py-4 flex items-center justify-between"
+                  style={{ borderBottom: '1px solid var(--border-subtle)' }}
+                >
+                  <h3 className="font-display text-lg font-600" style={{ color: 'var(--text-primary)' }}>
+                    Add time entry
+                  </h3>
+                  <button onClick={() => setActiveModal(null)} style={{ color: 'var(--text-muted)' }}>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div>
+                    <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                      Employee
+                    </label>
+                    <select
+                      value={timeForm.employeeId}
+                      onChange={e => setTimeForm({ ...timeForm, employeeId: e.target.value })}
+                      className="w-full px-4 py-3 rounded-lg"
+                      style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                    >
+                      <option value="">Select employee</option>
+                      {mockEmployees.map(emp => (
+                        <option key={emp.id} value={emp.id}>{emp.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                        Hours
+                      </label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={timeForm.hours}
+                        onChange={e => setTimeForm({ ...timeForm, hours: e.target.value })}
+                        placeholder="8"
+                        className="w-full px-4 py-3 rounded-lg"
+                        style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                        Date
+                      </label>
+                      <input
+                        type="date"
+                        value={timeForm.date}
+                        onChange={e => setTimeForm({ ...timeForm, date: e.target.value })}
+                        className="w-full px-4 py-3 rounded-lg"
+                        style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                      />
+                    </div>
+                  </div>
+                  <button
+                    onClick={handleAddTime}
+                    disabled={!timeForm.employeeId || !timeForm.hours}
+                    className="w-full py-3 rounded-lg font-600 text-white transition-colors disabled:opacity-50"
+                    style={{ background: 'var(--navy-600)' }}
+                  >
+                    Add time entry
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* Expense Modal */}
+            {activeModal === 'expense' && (
+              <>
+                <div 
+                  className="px-6 py-4 flex items-center justify-between"
+                  style={{ borderBottom: '1px solid var(--border-subtle)' }}
+                >
+                  <h3 className="font-display text-lg font-600" style={{ color: 'var(--text-primary)' }}>
+                    Add expense
+                  </h3>
+                  <button onClick={() => setActiveModal(null)} style={{ color: 'var(--text-muted)' }}>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div>
+                    <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                      Employee
+                    </label>
+                    <select
+                      value={expenseForm.employeeId}
+                      onChange={e => setExpenseForm({ ...expenseForm, employeeId: e.target.value })}
+                      className="w-full px-4 py-3 rounded-lg"
+                      style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                    >
+                      <option value="">Select employee</option>
+                      {mockEmployees.map(emp => (
+                        <option key={emp.id} value={emp.id}>{emp.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                        Amount
+                      </label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={expenseForm.amount}
+                        onChange={e => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+                        placeholder="0.00"
+                        className="w-full px-4 py-3 rounded-lg"
+                        style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                        Category
+                      </label>
+                      <select
+                        value={expenseForm.category}
+                        onChange={e => setExpenseForm({ ...expenseForm, category: e.target.value })}
+                        className="w-full px-4 py-3 rounded-lg"
+                        style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                      >
+                        <option>Materials</option>
+                        <option>Fuel</option>
+                        <option>Tools</option>
+                        <option>Supplies</option>
+                        <option>Other</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                      Description
+                    </label>
+                    <input
+                      type="text"
+                      value={expenseForm.description}
+                      onChange={e => setExpenseForm({ ...expenseForm, description: e.target.value })}
+                      placeholder="What was purchased?"
+                      className="w-full px-4 py-3 rounded-lg"
+                      style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      value={expenseForm.date}
+                      onChange={e => setExpenseForm({ ...expenseForm, date: e.target.value })}
+                      className="w-full px-4 py-3 rounded-lg"
+                      style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                    />
+                  </div>
+                  <button
+                    onClick={handleAddExpense}
+                    disabled={!expenseForm.employeeId || !expenseForm.amount || !expenseForm.description}
+                    className="w-full py-3 rounded-lg font-600 text-white transition-colors disabled:opacity-50"
+                    style={{ background: 'var(--orange-500)' }}
+                  >
+                    Add expense
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* T&M Modal */}
+            {activeModal === 'tm' && (
+              <>
+                <div 
+                  className="px-6 py-4 flex items-center justify-between"
+                  style={{ borderBottom: '1px solid var(--border-subtle)' }}
+                >
+                  <h3 className="font-display text-lg font-600" style={{ color: 'var(--text-primary)' }}>
+                    Add T&M ticket
+                  </h3>
+                  <button onClick={() => setActiveModal(null)} style={{ color: 'var(--text-muted)' }}>
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                        Labor hours
+                      </label>
+                      <input
+                        type="number"
+                        step="0.5"
+                        value={tmForm.laborHours}
+                        onChange={e => setTMForm({ ...tmForm, laborHours: e.target.value })}
+                        placeholder="0"
+                        className="w-full px-4 py-3 rounded-lg"
+                        style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                        Date
+                      </label>
+                      <input
+                        type="date"
+                        value={tmForm.date}
+                        onChange={e => setTMForm({ ...tmForm, date: e.target.value })}
+                        className="w-full px-4 py-3 rounded-lg"
+                        style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                      />
+                    </div>
+                  </div>
+                  <div 
+                    className="p-4 rounded-lg"
+                    style={{ background: 'var(--neutral-100)' }}
+                  >
+                    <p className="text-sm font-500 mb-3" style={{ color: 'var(--text-secondary)' }}>
+                      Material (optional)
+                    </p>
+                    <div className="space-y-3">
+                      <input
+                        type="text"
+                        value={tmForm.materialItem}
+                        onChange={e => setTMForm({ ...tmForm, materialItem: e.target.value })}
+                        placeholder="Item name"
+                        className="w-full px-4 py-2 rounded-lg"
+                        style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                      />
+                      <div className="grid grid-cols-2 gap-3">
+                        <input
+                          type="number"
+                          value={tmForm.materialQty}
+                          onChange={e => setTMForm({ ...tmForm, materialQty: e.target.value })}
+                          placeholder="Qty"
+                          className="w-full px-4 py-2 rounded-lg"
+                          style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                        />
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={tmForm.materialCost}
+                          onChange={e => setTMForm({ ...tmForm, materialCost: e.target.value })}
+                          placeholder="Unit cost"
+                          className="w-full px-4 py-2 rounded-lg"
+                          style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                      Notes
+                    </label>
+                    <textarea
+                      value={tmForm.notes}
+                      onChange={e => setTMForm({ ...tmForm, notes: e.target.value })}
+                      placeholder="Describe the work performed"
+                      rows={2}
+                      className="w-full px-4 py-3 rounded-lg resize-none"
+                      style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                    />
+                  </div>
+                  <button
+                    onClick={handleAddTM}
+                    disabled={!tmForm.laborHours && !tmForm.materialItem}
+                    className="w-full py-3 rounded-lg font-600 text-white transition-colors disabled:opacity-50"
+                    style={{ background: 'var(--success)' }}
+                  >
+                    Add T&M ticket
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

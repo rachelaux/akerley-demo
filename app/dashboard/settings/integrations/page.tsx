@@ -5,84 +5,119 @@ import Link from 'next/link';
 
 export default function IntegrationsPage() {
   const [emailConnected, setEmailConnected] = useState(false);
-  const [clearstoryConnected, setClearstoryConnected] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-8 py-4">
+      <header 
+        className="sticky top-0 z-40 px-8 py-4"
+        style={{ 
+          background: 'var(--surface-raised)',
+          borderBottom: '1px solid var(--border-subtle)'
+        }}
+      >
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard">
-              <img src="/logo.webp" alt="Spectra Electrical Construction" className="h-12 cursor-pointer" />
-            </Link>
-          </div>
-          <div className="flex items-center gap-4">
+          <Link href="/dashboard">
+            <img src="/akerley-logo.png" alt="Akerley Technologies" className="h-14" />
+          </Link>
+          <nav className="flex items-center gap-6">
             <Link
               href="/dashboard/settings/integrations"
-              className="text-sm font-semibold text-gray-900"
+              className="text-sm font-600 transition-colors"
+              style={{ color: 'var(--orange-500)' }}
             >
               Integrations
             </Link>
-            <button className="text-sm font-medium text-gray-700 hover:text-gray-900">
-              Settings
-            </button>
-          </div>
+          </nav>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-7xl mx-auto px-8 py-8">
-        {/* Back Navigation */}
-        <Link href="/dashboard" className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-6">
+      <div className="max-w-7xl mx-auto py-8 px-6">
+        {/* Back navigation */}
+        <Link 
+          href="/dashboard" 
+          className="inline-flex items-center text-sm font-500 mb-6 transition-colors"
+          style={{ color: 'var(--text-secondary)' }}
+        >
           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          Back to Dashboard
+          Back to dashboard
         </Link>
 
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Integrations</h1>
-        <p className="text-gray-600 mb-8">Connect your external tools and services</p>
+        <div className="mb-8">
+          <h1 
+            className="font-display text-fluid-lg font-700 mb-1"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            Integrations
+          </h1>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Connect your external tools and services
+          </p>
+        </div>
 
-        {/* Integrations Grid */}
+        {/* Integrations grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Email Integration */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          {/* Email integration */}
+          <div 
+            className="rounded-xl p-6"
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+          >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div 
+                  className="w-12 h-12 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--navy-100)' }}
+                >
+                  <svg 
+                    className="w-6 h-6" 
+                    style={{ color: 'var(--navy-600)' }}
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">Email</h3>
-                  <p className="text-sm text-gray-500">Gmail, Outlook, or IMAP</p>
+                  <h3 className="font-display text-base font-600" style={{ color: 'var(--text-primary)' }}>
+                    Email
+                  </h3>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    Gmail, Outlook, or IMAP
+                  </p>
                 </div>
               </div>
               {emailConnected && (
-                <span className="px-3 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
+                <span 
+                  className="px-3 py-1 text-xs font-600 rounded-lg"
+                  style={{ background: 'var(--success-light)', color: 'var(--success)' }}
+                >
                   Connected
                 </span>
               )}
             </div>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
               Connect your email to automatically import time sheets, expense receipts, and client communications.
             </p>
             {!emailConnected ? (
               <button
                 onClick={() => setEmailConnected(true)}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                className="w-full px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors"
+                style={{ background: 'var(--navy-600)' }}
               >
-                Connect Email
+                Connect email
               </button>
             ) : (
-              <div className="space-y-2">
-                <div className="text-sm text-gray-700">
-                  <span className="font-medium">Connected:</span> user@company.com
+              <div className="space-y-3">
+                <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="font-500">Connected:</span> user@company.com
                 </div>
                 <button
                   onClick={() => setEmailConnected(false)}
-                  className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
+                  className="w-full px-4 py-2 rounded-lg font-600 text-sm transition-colors"
+                  style={{ background: 'var(--neutral-100)', color: 'var(--text-primary)' }}
                 >
                   Disconnect
                 </button>
@@ -90,87 +125,151 @@ export default function IntegrationsPage() {
             )}
           </div>
 
-          {/* ClearStory Integration */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          {/* Fieldwire integration - coming soon */}
+          <div 
+            className="rounded-xl p-6"
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+          >
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#03cd0c20' }}>
-                  <svg className="w-6 h-6" style={{ color: '#03cd0c' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <div 
+                  className="w-12 h-12 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--orange-100)' }}
+                >
+                  <svg 
+                    className="w-6 h-6" 
+                    style={{ color: 'var(--orange-600)' }}
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">ClearStory</h3>
-                  <p className="text-sm text-gray-500">T&M integration</p>
+                  <h3 className="font-display text-base font-600" style={{ color: 'var(--text-primary)' }}>
+                    Fieldwire
+                  </h3>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    Plans & documents
+                  </p>
                 </div>
               </div>
-              {clearstoryConnected && (
-                <span className="px-3 py-1 text-xs font-medium rounded-full" style={{ backgroundColor: '#03cd0c20', color: '#03cd0c' }}>
-                  Connected
-                </span>
-              )}
-            </div>
-            <p className="text-sm text-gray-600 mb-4">
-              Sync time & materials tickets, labor hours, and billing data directly with ClearStory for accurate job costing.
-            </p>
-            {!clearstoryConnected ? (
-              <button
-                onClick={() => setClearstoryConnected(true)}
-                className="w-full px-4 py-2 text-white rounded-lg font-medium transition-colors"
-                style={{ backgroundColor: '#03cd0c' }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#02b50a'}
-                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#03cd0c'}
+              <span 
+                className="px-3 py-1 text-xs font-600 rounded-lg"
+                style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
               >
-                Connect ClearStory
-              </button>
-            ) : (
-              <div className="space-y-2">
-                <div className="text-sm text-gray-700">
-                  <span className="font-medium">Connected:</span> Company Account
-                </div>
-                <button
-                  onClick={() => setClearstoryConnected(false)}
-                  className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors"
-                >
-                  Disconnect
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Coming Soon Integrations */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 border-dashed p-6 opacity-60">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-700">Procore</h3>
-                <p className="text-sm text-gray-500">Coming soon</p>
-              </div>
+                Coming soon
+              </span>
             </div>
-            <p className="text-sm text-gray-600 mb-4">
-              Project management integration for construction workflows.
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+              Access job plans, drawings, and documents directly from Fieldwire within the app.
             </p>
+            <button
+              disabled
+              className="w-full px-4 py-2 rounded-lg font-600 text-sm transition-colors cursor-not-allowed"
+              style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+            >
+              Coming soon
+            </button>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 border-dashed p-6 opacity-60">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
+          {/* Procore integration - coming soon */}
+          <div 
+            className="rounded-xl p-6"
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-4">
+                <div 
+                  className="w-12 h-12 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--neutral-100)' }}
+                >
+                  <svg 
+                    className="w-6 h-6" 
+                    style={{ color: 'var(--text-muted)' }}
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-600" style={{ color: 'var(--text-primary)' }}>
+                    Procore
+                  </h3>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    Job management
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-700">Google Calendar</h3>
-                <p className="text-sm text-gray-500">Coming soon</p>
-              </div>
+              <span 
+                className="px-3 py-1 text-xs font-600 rounded-lg"
+                style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+              >
+                Coming soon
+              </span>
             </div>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+              Sync job data and construction workflows with Procore.
+            </p>
+            <button
+              disabled
+              className="w-full px-4 py-2 rounded-lg font-600 text-sm transition-colors cursor-not-allowed"
+              style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+            >
+              Coming soon
+            </button>
+          </div>
+
+          {/* Google Calendar integration - coming soon */}
+          <div 
+            className="rounded-xl p-6"
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-4">
+                <div 
+                  className="w-12 h-12 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--neutral-100)' }}
+                >
+                  <svg 
+                    className="w-6 h-6" 
+                    style={{ color: 'var(--text-muted)' }}
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-600" style={{ color: 'var(--text-primary)' }}>
+                    Google Calendar
+                  </h3>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    Scheduling
+                  </p>
+                </div>
+              </div>
+              <span 
+                className="px-3 py-1 text-xs font-600 rounded-lg"
+                style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+              >
+                Coming soon
+              </span>
+            </div>
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
               Sync job schedules and deadlines with your calendar.
             </p>
+            <button
+              disabled
+              className="w-full px-4 py-2 rounded-lg font-600 text-sm transition-colors cursor-not-allowed"
+              style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+            >
+              Coming soon
+            </button>
           </div>
         </div>
       </div>

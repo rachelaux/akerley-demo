@@ -8,7 +8,12 @@ export default function BackToHomeButton() {
   return (
     <button
       onClick={clearRole}
-      className="fixed top-4 left-4 z-50 flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 transition-colors text-sm font-medium text-gray-700"
+      className="fixed top-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-500 transition-colors"
+      style={{
+        background: 'var(--surface-raised)',
+        border: '1px solid var(--border-default)',
+        color: 'var(--text-secondary)'
+      }}
       title="Exit demo"
     >
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
