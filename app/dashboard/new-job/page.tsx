@@ -1,18 +1,54 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import SmartVoiceInput from '@/components/SmartVoiceInput';
 import { parseJobVoiceInput } from '@/lib/voiceParser';
+import { JobType, getJobTypeLabel } from '@/lib/mockData';
+
+// Job number generation based on type
+const generateJobNumber = (jobType: JobType, customNumber?: string): string => {
+  const year = new Date().getFullYear();
+  const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+  
+  switch (jobType) {
+    case 'tm':
+      // Help desk tickets: HD-YYYY-XXX
+      return `HD-${year}-${random}`;
+    case 'quoted':
+      // Hill-Rom style: QWAQ-XXXXXX (6 digits)
+      if (customNumber) return customNumber; // Allow manual entry of customer's quote number
+      return `QWAQ-${Math.floor(Math.random() * 1000000).toString().padStart(6, '0')}`;
+    case 'budgetary':
+      // Same as T&M for budgetary estimates
+      return `HD-${year}-${random}`;
+    default:
+      return `AT-${year}-${random}`;
+  }
+};
 
 export default function NewJob() {
   const router = useRouter();
   const [submitted, setSubmitted] = useState(false);
 
-  // Job information
+  // Job type and automatic numbering
+  const [jobType, setJobType] = useState<JobType>('quoted');
   const [jobNumber, setJobNumber] = useState('');
+  const [useAutoNumber, setUseAutoNumber] = useState(true);
   const [jobName, setJobName] = useState('');
+  
+  // Type-specific fields
+  const [quotedAmount, setQuotedAmount] = useState('');
+  const [purchaseOrderNumber, setPurchaseOrderNumber] = useState('');
+  const [budgetaryAmount, setBudgetaryAmount] = useState('');
+
+  // Auto-generate job number when type changes
+  useEffect(() => {
+    if (useAutoNumber) {
+      setJobNumber(generateJobNumber(jobType));
+    }
+  }, [jobType, useAutoNumber]);
   const [startDate, setStartDate] = useState('');
   const [completionDeadline, setCompletionDeadline] = useState('');
   const [siteAddress, setSiteAddress] = useState('');
@@ -140,20 +176,75 @@ export default function NewJob() {
             >
               Job information
             </h2>
+            
+            {/* Job type selection */}
+            <div className="mb-6">
+              <label className="block text-sm font-500 mb-3" style={labelStyle}>
+                Job type <span style={{ color: 'var(--error)' }}>*</span>
+              </label>
+              <div className="flex gap-4">
+                {(['quoted', 'tm', 'budgetary'] as JobType[]).map(type => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setJobType(type)}
+                    className="flex-1 py-4 px-4 rounded-xl text-left transition-all"
+                    style={{ 
+                      background: jobType === type ? 'var(--orange-50)' : 'var(--neutral-100)',
+                      border: `2px solid ${jobType === type ? 'var(--orange-500)' : 'var(--border-subtle)'}`,
+                    }}
+                  >
+                    <p className="font-600" style={{ color: jobType === type ? 'var(--orange-700)' : 'var(--text-primary)' }}>
+                      {getJobTypeLabel(type)}
+                    </p>
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+                      {type === 'quoted' && 'Fixed price with 50%/final billing'}
+                      {type === 'tm' && 'Time & materials, single bill'}
+                      {type === 'budgetary' && 'T&M with "not to exceed"'}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-500 mb-2" style={labelStyle}>
                   Job number <span style={{ color: 'var(--error)' }}>*</span>
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={jobNumber}
-                  onChange={(e) => setJobNumber(e.target.value)}
-                  placeholder="AT-2024-XXX"
-                  className="w-full px-4 py-3 rounded-lg font-500"
-                  style={inputStyle}
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    required
+                    value={jobNumber}
+                    onChange={(e) => {
+                      setJobNumber(e.target.value);
+                      setUseAutoNumber(false);
+                    }}
+                    placeholder={jobType === 'quoted' ? 'QWAQ-XXXXXX' : 'HD-YYYY-XXX'}
+                    className="flex-1 px-4 py-3 rounded-lg font-500"
+                    style={inputStyle}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUseAutoNumber(true);
+                      setJobNumber(generateJobNumber(jobType));
+                    }}
+                    className="px-4 rounded-lg transition-colors"
+                    style={{ background: 'var(--navy-100)', color: 'var(--navy-700)' }}
+                    title="Generate new number"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  </button>
+                </div>
+                <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+                  {jobType === 'quoted' && 'Use customer quote number (e.g., QWAQ-847291) or auto-generate'}
+                  {jobType === 'tm' && 'Help desk jobs use HD-YYYY-XXX format'}
+                  {jobType === 'budgetary' && 'Uses HD format for budgetary estimates'}
+                </p>
               </div>
 
               <div>
@@ -165,11 +256,71 @@ export default function NewJob() {
                   required
                   value={jobName}
                   onChange={(e) => setJobName(e.target.value)}
-                  placeholder="Project name"
+                  placeholder={jobType === 'quoted' ? 'Site name - Description' : 'Brief job description'}
                   className="w-full px-4 py-3 rounded-lg font-500"
                   style={inputStyle}
                 />
               </div>
+
+              {/* Type-specific fields */}
+              {jobType === 'quoted' && (
+                <>
+                  <div>
+                    <label className="block text-sm font-500 mb-2" style={labelStyle}>
+                      Quoted amount <span style={{ color: 'var(--error)' }}>*</span>
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }}>$</span>
+                      <input
+                        type="number"
+                        step="0.01"
+                        required
+                        value={quotedAmount}
+                        onChange={(e) => setQuotedAmount(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full pl-8 pr-4 py-3 rounded-lg font-500"
+                        style={inputStyle}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-500 mb-2" style={labelStyle}>
+                      Customer PO number
+                    </label>
+                    <input
+                      type="text"
+                      value={purchaseOrderNumber}
+                      onChange={(e) => setPurchaseOrderNumber(e.target.value)}
+                      placeholder="PO-XXX-XXXX"
+                      className="w-full px-4 py-3 rounded-lg font-500"
+                      style={inputStyle}
+                    />
+                  </div>
+                </>
+              )}
+
+              {jobType === 'budgetary' && (
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-500 mb-2" style={labelStyle}>
+                    Budgetary amount (not to exceed)
+                  </label>
+                  <div className="relative max-w-xs">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }}>$</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={budgetaryAmount}
+                      onChange={(e) => setBudgetaryAmount(e.target.value)}
+                      placeholder="0.00"
+                      className="w-full pl-8 pr-4 py-3 rounded-lg font-500"
+                      style={inputStyle}
+                    />
+                  </div>
+                  <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+                    This is the "do not exceed" amount you quoted to the customer.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="block text-sm font-500 mb-2" style={labelStyle}>

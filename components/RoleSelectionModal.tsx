@@ -128,7 +128,6 @@ export default function RoleSelectionModal() {
                 src="/akerley-logo.png" 
                 alt="Akerley Technologies" 
                 className="h-8 mb-4"
-                style={{ filter: 'brightness(0) invert(1)' }}
               />
               <h1 className="font-display text-2xl font-700 text-white">
                 Choose your role

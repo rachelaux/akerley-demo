@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { mockJobs, mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobNumber, getBillingStatusLabel, BillingStatus, BILLING_STAGES, getBillingStageIndex, mockEmployees, TimeEntry, Expense, TMTicket } from '@/lib/mockData';
+import { mockJobs, mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobNumber, getBillingStatusLabel, BillingStatus, BILLING_STAGES, getBillingStageIndex, mockEmployees, TimeEntry, Expense, TMTicket, getJobTypeLabel, TM_BILLING_STAGES, checkBudgetStatus, calculateJobCosts } from '@/lib/mockData';
 import Link from 'next/link';
 import { toast } from 'sonner';
 
@@ -32,6 +32,7 @@ type ModalType = 'time' | 'expense' | 'tm' | null;
 
 export default function Dashboard() {
   const [jobs, setJobs] = useState(mockJobs);
+  const [showArchived, setShowArchived] = useState(false);
   const [selectedJob, setSelectedJob] = useState(jobs.filter(j => j.billingStatus !== 'archived')[0]?.id || '');
   
   // Entry state
@@ -170,6 +171,17 @@ export default function Dashboard() {
     });
   };
 
+  // For T&M / Budgetary jobs - single step "ready to bill"
+  const handleMarkReadyToBill = (jobId: string) => {
+    const jobName = jobs.find(j => j.id === jobId)?.name;
+    setJobs(jobs.map(j => 
+      j.id === jobId ? { ...j, billingStatus: 'ready_for_50' as BillingStatus } : j
+    ));
+    toast.success('Ready for billing', {
+      description: `Lesley Shaw notified for "${jobName}"`,
+    });
+  };
+
   const handleMarkBilled50 = (jobId: string) => {
     setJobs(jobs.map(j => 
       j.id === jobId ? { ...j, billingStatus: 'billed_50' as BillingStatus } : j
@@ -286,6 +298,13 @@ export default function Dashboard() {
             Overview
           </Link>
           <Link
+            href="/dashboard/helpdesk"
+            className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Help desk
+          </Link>
+          <Link
             href="/dashboard/approvals"
             className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
             style={{ color: 'var(--text-secondary)' }}
@@ -299,16 +318,36 @@ export default function Dashboard() {
           >
             Labor
           </Link>
+          <Link
+            href="/dashboard/calendar"
+            className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Calendar
+          </Link>
         </nav>
 
         {/* Job Selector */}
         <div className="mb-6">
-          <label 
-            className="block text-sm font-500 mb-2"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Select job
-          </label>
+          <div className="flex items-center justify-between max-w-md mb-2">
+            <label 
+              className="text-sm font-500"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              Select job
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showArchived}
+                onChange={(e) => setShowArchived(e.target.checked)}
+                className="w-4 h-4 rounded"
+              />
+              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Show archived ({jobs.filter(j => j.billingStatus === 'archived').length})
+              </span>
+            </label>
+          </div>
           <select
             value={selectedJob}
             onChange={(e) => setSelectedJob(e.target.value)}
@@ -319,9 +358,9 @@ export default function Dashboard() {
               color: 'var(--text-primary)'
             }}
           >
-            {activeJobs.map(j => (
+            {(showArchived ? jobs : activeJobs).map(j => (
               <option key={j.id} value={j.id}>
-                {getJobNumber(j.id)} — {j.name}
+                {getJobNumber(j.id)} — {j.name} {j.billingStatus === 'archived' ? '(Archived)' : ''}
               </option>
             ))}
           </select>
@@ -343,11 +382,28 @@ export default function Dashboard() {
                 style={{ borderBottom: '1px solid var(--border-subtle)' }}
               >
                 <div>
-                  <p className="text-sm font-500 mb-1" style={{ color: 'var(--text-muted)' }}>
-                    Billing progress
-                  </p>
+                  <div className="flex items-center gap-2 mb-1">
+                    <p className="text-sm font-500" style={{ color: 'var(--text-muted)' }}>
+                      Billing progress
+                    </p>
+                    <span 
+                      className="text-xs font-600 px-2 py-0.5 rounded"
+                      style={{ 
+                        background: job.jobType === 'quoted' ? 'var(--navy-100)' : job.jobType === 'budgetary' ? 'var(--orange-100)' : 'var(--neutral-100)',
+                        color: job.jobType === 'quoted' ? 'var(--navy-600)' : job.jobType === 'budgetary' ? 'var(--orange-600)' : 'var(--neutral-600)'
+                      }}
+                    >
+                      {getJobTypeLabel(job.jobType)}
+                    </span>
+                  </div>
                   <p className="font-display text-lg font-600" style={{ color: 'var(--text-primary)' }}>
-                    {getBillingStatusLabel(job.billingStatus)}
+                    {job.jobType === 'quoted' 
+                      ? getBillingStatusLabel(job.billingStatus)
+                      : job.billingStatus === 'not_started' ? 'Active'
+                        : job.billingStatus === 'ready_for_50' ? 'Ready to bill'
+                        : job.billingStatus === 'billed_50' ? 'Billed'
+                        : job.billingStatus === 'paid_50' || job.billingStatus === 'paid_final' ? 'Paid'
+                        : 'Archived'}
                   </p>
                 </div>
                 <div 
@@ -355,10 +411,12 @@ export default function Dashboard() {
                   style={{ background: 'var(--neutral-100)' }}
                 >
                   <span className="text-sm font-600" style={{ color: 'var(--text-primary)' }}>
-                    {getBillingStageIndex(job.billingStatus) + 1}
+                    {job.jobType === 'quoted' 
+                      ? getBillingStageIndex(job.billingStatus) + 1
+                      : Math.min(getBillingStageIndex(job.billingStatus) + 1, TM_BILLING_STAGES.length)}
                   </span>
                   <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                    of {BILLING_STAGES.length}
+                    of {job.jobType === 'quoted' ? BILLING_STAGES.length : TM_BILLING_STAGES.length}
                   </span>
                 </div>
               </div>
@@ -456,93 +514,104 @@ export default function Dashboard() {
                   
                   <div>
                     <p className="font-600 text-sm" style={{ color: 'var(--text-primary)' }}>
-                      {job.billingStatus === 'not_started' && 'Ready to start'}
-                      {job.billingStatus === 'ready_for_50' && 'Waiting for 50% invoice'}
-                      {job.billingStatus === 'billed_50' && 'Waiting for 50% payment'}
-                      {job.billingStatus === 'paid_50' && '50% milestone complete'}
-                      {job.billingStatus === 'ready_for_final' && 'Waiting for final invoice'}
-                      {job.billingStatus === 'billed_final' && 'Waiting for final payment'}
-                      {job.billingStatus === 'paid_final' && 'All payments received'}
+                      {/* Quoted jobs */}
+                      {job.jobType === 'quoted' && job.billingStatus === 'not_started' && 'Ready to start'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'ready_for_50' && 'Waiting for 50% invoice'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'billed_50' && 'Waiting for 50% payment'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'paid_50' && '50% milestone complete'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'ready_for_final' && 'Waiting for final invoice'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'billed_final' && 'Waiting for final payment'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'paid_final' && 'All payments received'}
+                      {/* T&M / Budgetary jobs */}
+                      {job.jobType !== 'quoted' && job.billingStatus === 'not_started' && 'Job in progress'}
+                      {job.jobType !== 'quoted' && job.billingStatus === 'ready_for_50' && 'Waiting for invoice'}
+                      {job.jobType !== 'quoted' && job.billingStatus === 'billed_50' && 'Waiting for payment'}
+                      {job.jobType !== 'quoted' && (job.billingStatus === 'paid_50' || job.billingStatus === 'paid_final') && 'Payment received'}
                     </p>
                     <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                      {job.billingStatus === 'not_started' && 'Mark ready when rough-in is complete'}
-                      {job.billingStatus === 'ready_for_50' && 'Send invoice then mark as billed'}
-                      {job.billingStatus === 'billed_50' && 'Mark paid when payment is received'}
-                      {job.billingStatus === 'paid_50' && 'Ready to proceed to final billing'}
-                      {job.billingStatus === 'ready_for_final' && 'Send final invoice then mark as billed'}
-                      {job.billingStatus === 'billed_final' && 'Mark paid when final payment is received'}
-                      {job.billingStatus === 'paid_final' && 'This job can now be archived'}
+                      {/* Quoted jobs */}
+                      {job.jobType === 'quoted' && job.billingStatus === 'not_started' && 'Mark ready when rough-in is complete'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'ready_for_50' && 'Send invoice then mark as billed'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'billed_50' && 'Mark paid when payment is received'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'paid_50' && 'Ready to proceed to final billing'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'ready_for_final' && 'Send final invoice then mark as billed'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'billed_final' && 'Mark paid when final payment is received'}
+                      {job.jobType === 'quoted' && job.billingStatus === 'paid_final' && 'This job can now be archived'}
+                      {/* T&M / Budgetary jobs */}
+                      {job.jobType !== 'quoted' && job.billingStatus === 'not_started' && 'Mark ready when work is complete'}
+                      {job.jobType !== 'quoted' && job.billingStatus === 'ready_for_50' && 'Send invoice then mark as billed'}
+                      {job.jobType !== 'quoted' && job.billingStatus === 'billed_50' && 'Mark paid when payment is received'}
+                      {job.jobType !== 'quoted' && (job.billingStatus === 'paid_50' || job.billingStatus === 'paid_final') && 'This job can now be archived'}
                     </p>
                   </div>
                 </div>
 
-                {/* Action button */}
-                {job.billingStatus === 'not_started' && (
-                  <button
-                    onClick={() => handleMarkReady50(job.id)}
-                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
-                    style={{ background: 'var(--orange-500)' }}
-                  >
-                    Mark ready for 50%
-                  </button>
+                {/* Action buttons - different based on job type */}
+                {/* Quoted jobs: 50% / Final flow */}
+                {job.jobType === 'quoted' && (
+                  <>
+                    {job.billingStatus === 'not_started' && (
+                      <button onClick={() => handleMarkReady50(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--orange-500)' }}>
+                        Mark ready for 50%
+                      </button>
+                    )}
+                    {job.billingStatus === 'ready_for_50' && (
+                      <button onClick={() => handleMarkBilled50(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--navy-600)' }}>
+                        Mark 50% billed
+                      </button>
+                    )}
+                    {job.billingStatus === 'billed_50' && (
+                      <button onClick={() => handleMarkPaid50(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--success)' }}>
+                        Mark 50% paid
+                      </button>
+                    )}
+                    {job.billingStatus === 'paid_50' && (
+                      <button onClick={() => handleMarkReadyFinal(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--orange-500)' }}>
+                        Mark ready for final
+                      </button>
+                    )}
+                    {job.billingStatus === 'ready_for_final' && (
+                      <button onClick={() => handleMarkBilledFinal(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--navy-600)' }}>
+                        Mark final billed
+                      </button>
+                    )}
+                    {job.billingStatus === 'billed_final' && (
+                      <button onClick={() => handleMarkPaidFinal(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--success)' }}>
+                        Mark paid in full
+                      </button>
+                    )}
+                    {job.billingStatus === 'paid_final' && (
+                      <button onClick={() => handleArchiveJob(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm transition-colors flex-shrink-0" style={{ background: 'white', color: 'var(--text-primary)', border: '1px solid var(--border-default)' }}>
+                        Archive job
+                      </button>
+                    )}
+                  </>
                 )}
-                {job.billingStatus === 'ready_for_50' && (
-                  <button
-                    onClick={() => handleMarkBilled50(job.id)}
-                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
-                    style={{ background: 'var(--navy-600)' }}
-                  >
-                    Mark 50% billed
-                  </button>
-                )}
-                {job.billingStatus === 'billed_50' && (
-                  <button
-                    onClick={() => handleMarkPaid50(job.id)}
-                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
-                    style={{ background: 'var(--success)' }}
-                  >
-                    Mark 50% paid
-                  </button>
-                )}
-                {job.billingStatus === 'paid_50' && (
-                  <button
-                    onClick={() => handleMarkReadyFinal(job.id)}
-                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
-                    style={{ background: 'var(--orange-500)' }}
-                  >
-                    Mark ready for final
-                  </button>
-                )}
-                {job.billingStatus === 'ready_for_final' && (
-                  <button
-                    onClick={() => handleMarkBilledFinal(job.id)}
-                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
-                    style={{ background: 'var(--navy-600)' }}
-                  >
-                    Mark final billed
-                  </button>
-                )}
-                {job.billingStatus === 'billed_final' && (
-                  <button
-                    onClick={() => handleMarkPaidFinal(job.id)}
-                    className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0"
-                    style={{ background: 'var(--success)' }}
-                  >
-                    Mark paid in full
-                  </button>
-                )}
-                {job.billingStatus === 'paid_final' && (
-                  <button
-                    onClick={() => handleArchiveJob(job.id)}
-                    className="px-4 py-2 rounded-lg font-600 text-sm transition-colors flex-shrink-0"
-                    style={{ 
-                      background: 'white',
-                      color: 'var(--text-primary)',
-                      border: '1px solid var(--border-default)'
-                    }}
-                  >
-                    Archive job
-                  </button>
+
+                {/* T&M / Budgetary jobs: Simple flow */}
+                {job.jobType !== 'quoted' && (
+                  <>
+                    {job.billingStatus === 'not_started' && (
+                      <button onClick={() => handleMarkReadyToBill(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--orange-500)' }}>
+                        Mark ready to bill
+                      </button>
+                    )}
+                    {job.billingStatus === 'ready_for_50' && (
+                      <button onClick={() => handleMarkBilled50(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--navy-600)' }}>
+                        Mark billed
+                      </button>
+                    )}
+                    {job.billingStatus === 'billed_50' && (
+                      <button onClick={() => handleMarkPaidFinal(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors flex-shrink-0" style={{ background: 'var(--success)' }}>
+                        Mark paid
+                      </button>
+                    )}
+                    {(job.billingStatus === 'paid_50' || job.billingStatus === 'paid_final') && (
+                      <button onClick={() => handleArchiveJob(job.id)} className="px-4 py-2 rounded-lg font-600 text-sm transition-colors flex-shrink-0" style={{ background: 'white', color: 'var(--text-primary)', border: '1px solid var(--border-default)' }}>
+                        Archive job
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -716,12 +785,32 @@ export default function Dashboard() {
                 border: '1px solid var(--border-subtle)'
               }}
             >
-              <h2 
-                className="font-display text-lg font-600 mb-6"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Cost breakdown
-              </h2>
+              <div className="flex items-center justify-between mb-6">
+                <h2 
+                  className="font-display text-lg font-600"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  Cost breakdown
+                </h2>
+                <button
+                  onClick={() => {
+                    toast.success('Export started', {
+                      description: `Downloading ${job?.name} report to Excel...`,
+                    });
+                  }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg font-500 text-sm transition-colors"
+                  style={{ 
+                    background: 'var(--neutral-100)',
+                    color: 'var(--text-secondary)',
+                    border: '1px solid var(--border-subtle)'
+                  }}
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  Export to Excel
+                </button>
+              </div>
               <div className="grid grid-cols-3 gap-8">
                 <div>
                   <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Labor</p>

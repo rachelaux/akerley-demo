@@ -5,6 +5,7 @@ export interface RolePermissions {
   canSubmitTM: boolean;
   canSubmitCrewTime: boolean;
   canSubmitOwnTime: boolean;
+  canSubmitTime: boolean; // Alias for time entry permission
   canSubmitExpenses: boolean;
   hasAdminAccess: boolean;
   canViewJobs: boolean;
@@ -44,6 +45,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canSubmitTM: true,
         canSubmitCrewTime: true,
         canSubmitOwnTime: true,
+        canSubmitTime: true,
         canSubmitExpenses: true,
         hasAdminAccess: true,
         canViewJobs: true,
@@ -58,6 +60,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canSubmitTM: false,
         canSubmitCrewTime: false,
         canSubmitOwnTime: true,
+        canSubmitTime: true,
         canSubmitExpenses: true,
         hasAdminAccess: true,
         canViewJobs: true,
@@ -72,6 +75,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canSubmitTM: true,
         canSubmitCrewTime: true,
         canSubmitOwnTime: true,
+        canSubmitTime: true,
         canSubmitExpenses: true,
         hasAdminAccess: false,
         canViewJobs: true,
@@ -86,6 +90,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canSubmitTM: true,
         canSubmitCrewTime: false,
         canSubmitOwnTime: true,
+        canSubmitTime: true,
         canSubmitExpenses: true,
         hasAdminAccess: false,
         canViewJobs: true,
@@ -101,6 +106,7 @@ export function getRolePermissions(role: UserRole): RolePermissions {
         canSubmitTM: false,
         canSubmitCrewTime: false,
         canSubmitOwnTime: true,
+        canSubmitTime: true,
         canSubmitExpenses: true,
         hasAdminAccess: false,
         canViewJobs: true,

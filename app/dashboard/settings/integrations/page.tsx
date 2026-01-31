@@ -246,10 +246,10 @@ export default function IntegrationsPage() {
                 </div>
                 <div>
                   <h3 className="font-display text-base font-600" style={{ color: 'var(--text-primary)' }}>
-                    Google Calendar
+                    Calendar
                   </h3>
                   <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                    Scheduling
+                    Scheduling & vacations
                   </p>
                 </div>
               </div>
@@ -261,7 +261,7 @@ export default function IntegrationsPage() {
               </span>
             </div>
             <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
-              Sync job schedules and deadlines with your calendar.
+              Built-in calendar with vacation requests, project scheduling, and equipment reminders.
             </p>
             <button
               disabled
@@ -269,6 +269,104 @@ export default function IntegrationsPage() {
               style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
             >
               Coming soon
+            </button>
+          </div>
+
+          {/* Help Desk - coming soon */}
+          <div 
+            className="rounded-xl p-6"
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-4">
+                <div 
+                  className="w-12 h-12 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--success-light)' }}
+                >
+                  <svg 
+                    className="w-6 h-6" 
+                    style={{ color: 'var(--success)' }}
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-600" style={{ color: 'var(--text-primary)' }}>
+                    Help desk
+                  </h3>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    Replace Zendesk
+                  </p>
+                </div>
+              </div>
+              <span 
+                className="px-3 py-1 text-xs font-600 rounded-lg"
+                style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+              >
+                Coming soon
+              </span>
+            </div>
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+              Public ticket submission portal that auto-creates T&M jobs and enables customer correspondence.
+            </p>
+            <button
+              disabled
+              className="w-full px-4 py-2 rounded-lg font-600 text-sm transition-colors cursor-not-allowed"
+              style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+            >
+              Coming soon
+            </button>
+          </div>
+
+          {/* SMS Notifications - coming soon */}
+          <div 
+            className="rounded-xl p-6"
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-4">
+                <div 
+                  className="w-12 h-12 rounded-lg flex items-center justify-center"
+                  style={{ background: 'var(--neutral-100)' }}
+                >
+                  <svg 
+                    className="w-6 h-6" 
+                    style={{ color: 'var(--text-muted)' }}
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="font-display text-base font-600" style={{ color: 'var(--text-primary)' }}>
+                    SMS notifications
+                  </h3>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    Text alerts
+                  </p>
+                </div>
+              </div>
+              <span 
+                className="px-3 py-1 text-xs font-600 rounded-lg"
+                style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+              >
+                Future
+              </span>
+            </div>
+            <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
+              Send text message alerts for help desk tickets, approval requests, and job updates.
+            </p>
+            <button
+              disabled
+              className="w-full px-4 py-2 rounded-lg font-600 text-sm transition-colors cursor-not-allowed"
+              style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
+            >
+              Future consideration
             </button>
           </div>
         </div>

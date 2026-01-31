@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useDemoContext } from './DemoProvider';
 
 export default function DemoSelector() {
+  const router = useRouter();
   const { setView, setShowRoleModal } = useDemoContext();
-  const [hoveredCard, setHoveredCard] = useState<'mobile' | 'desktop' | null>(null);
+  const [hoveredCard, setHoveredCard] = useState<'mobile' | 'desktop' | 'website' | null>(null);
 
   const handleMobileClick = () => {
     setShowRoleModal(true);
@@ -13,6 +15,10 @@ export default function DemoSelector() {
 
   const handleDesktopClick = () => {
     setView('desktop');
+  };
+
+  const handleWebsiteClick = () => {
+    router.push('/public');
   };
 
   return (
@@ -140,10 +146,59 @@ export default function DemoSelector() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
+
+            {/* Public website */}
+            <button
+              onClick={handleWebsiteClick}
+              onMouseEnter={() => setHoveredCard('website')}
+              onMouseLeave={() => setHoveredCard(null)}
+              className="w-full group flex items-center gap-4 p-4 rounded-xl text-left transition-all duration-200"
+              style={{ 
+                background: hoveredCard === 'website' ? 'var(--orange-50)' : 'var(--surface-raised)',
+                border: `1px solid ${hoveredCard === 'website' ? 'var(--orange-200)' : 'var(--border-subtle)'}`,
+              }}
+            >
+              <span 
+                className="flex items-center justify-center w-12 h-12 rounded-xl transition-all duration-200"
+                style={{ 
+                  background: hoveredCard === 'website' ? 'var(--orange-500)' : 'var(--navy-800)',
+                }}
+              >
+                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                </svg>
+              </span>
+              <span className="flex-1">
+                <span 
+                  className="block font-display text-base font-600 mb-1"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  Public website
+                </span>
+                <span 
+                  className="block text-sm"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  About, support & careers
+                </span>
+              </span>
+              <svg 
+                className="w-4 h-4 transition-transform duration-200"
+                style={{ 
+                  color: 'var(--text-muted)',
+                  transform: hoveredCard === 'website' ? 'translateX(4px)' : 'translateX(0)'
+                }}
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
 
           {/* Features */}
-          <div className="mt-12 flex justify-center gap-6 text-sm" style={{ color: 'var(--text-muted)' }}>
+          <div className="mt-12 flex flex-wrap justify-center gap-4 text-sm" style={{ color: 'var(--text-muted)' }}>
             <span className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full" style={{ background: 'var(--orange-500)' }} />
               Billing workflow
@@ -154,7 +209,11 @@ export default function DemoSelector() {
             </span>
             <span className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full" style={{ background: 'var(--success)' }} />
-              T&M
+              T&M tracking
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full" style={{ background: 'var(--warning)' }} />
+              Help desk
             </span>
           </div>
         </div>

@@ -1,9 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobName, getJobNumber } from '@/lib/mockData';
+import { mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobName, getJobNumber, TimeEntry, Expense, TMTicket, mockMaterials } from '@/lib/mockData';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { useDemoContext } from '@/components/DemoProvider';
+
+// Helper to find part number for a material description
+const findPartNumber = (description: string): string | null => {
+  const material = mockMaterials.find(m => 
+    m.description.toLowerCase() === description.toLowerCase()
+  );
+  return material?.partNumber || null;
+};
 
 type ApprovalType = 'all' | 'time' | 'expenses' | 'tm-tickets';
 
@@ -19,7 +28,18 @@ interface RejectConfirmModal {
   show: boolean;
 }
 
+interface EditingItem {
+  id: string;
+  type: 'time' | 'expense' | 'tm';
+  hours?: string;
+  description?: string;
+  notes?: string;
+}
+
 export default function Approvals() {
+  const { userRole } = useDemoContext();
+  const isOfficeManager = userRole === 'office_manager' || userRole === 'owner';
+  
   const [filter, setFilter] = useState<ApprovalType>('all');
   const [approvedItems, setApprovedItems] = useState<Set<string>>(new Set());
   const [requestChangesModal, setRequestChangesModal] = useState<RequestChangesModal>({ id: '', type: '', show: false });
@@ -27,6 +47,62 @@ export default function Approvals() {
   const [changeNotes, setChangeNotes] = useState('');
   const [rejectReason, setRejectReason] = useState('');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [expandedMaterials, setExpandedMaterials] = useState<Set<string>>(new Set());
+  
+  // Inline editing state
+  const [editingItem, setEditingItem] = useState<EditingItem | null>(null);
+  const [editedExpenses, setEditedExpenses] = useState<Map<string, { description: string }>>(new Map());
+  const [editedTMTickets, setEditedTMTickets] = useState<Map<string, { notes: string }>>(new Map());
+  const [polishing, setPolishing] = useState<string | null>(null);
+  
+  const toggleMaterialsExpand = (ticketId: string) => {
+    const newSet = new Set(expandedMaterials);
+    if (newSet.has(ticketId)) {
+      newSet.delete(ticketId);
+    } else {
+      newSet.add(ticketId);
+    }
+    setExpandedMaterials(newSet);
+  };
+
+  // AI Polish function - mock grammar cleanup
+  const handleAIPolish = (id: string, text: string, type: 'expense' | 'tm') => {
+    setPolishing(id);
+    // Simulate AI processing
+    setTimeout(() => {
+      // Mock polishing: capitalize first letter, fix common abbreviations
+      let polished = text
+        .replace(/\bcable\b/gi, 'cable')
+        .replace(/\bcat6\b/gi, 'Cat 6')
+        .replace(/\bcat 6a\b/gi, 'Cat 6A')
+        .replace(/\brj45\b/gi, 'RJ45')
+        .replace(/\bw\//gi, 'with ')
+        .replace(/\bw\/o\b/gi, 'without')
+        .replace(/\binfo\b/gi, 'information')
+        .replace(/\bpwr\b/gi, 'power')
+        .replace(/^./, (c) => c.toUpperCase());
+      
+      if (!polished.endsWith('.') && !polished.endsWith('!') && !polished.endsWith('?')) {
+        polished += '.';
+      }
+      
+      if (type === 'expense') {
+        setEditedExpenses(new Map(editedExpenses).set(id, { description: polished }));
+      } else {
+        setEditedTMTickets(new Map(editedTMTickets).set(id, { notes: polished }));
+      }
+      setPolishing(null);
+      toast.success('Description polished', { description: 'Grammar and formatting improved.' });
+    }, 800);
+  };
+
+  const getExpenseDescription = (expense: Expense) => {
+    return editedExpenses.get(expense.id)?.description || expense.description;
+  };
+
+  const getTMNotes = (ticket: TMTicket) => {
+    return editedTMTickets.get(ticket.id)?.notes || ticket.notes;
+  };
 
   const pendingTimeEntries = mockTimeEntries.filter(t => !t.approved);
   const pendingExpenses = mockExpenses.filter(e => !e.approved);
@@ -375,9 +451,29 @@ export default function Approvals() {
                         </span>
                       )}
                     </div>
-                    <h3 className="font-display text-lg font-600 mb-1" style={{ color: 'var(--text-primary)' }}>
-                      ${expense.amount.toFixed(2)} - {expense.description}
-                    </h3>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-display text-lg font-600" style={{ color: 'var(--text-primary)' }}>
+                        ${expense.amount.toFixed(2)} - {getExpenseDescription(expense)}
+                      </h3>
+                      {!approved && !rejected && (
+                        <button
+                          onClick={() => handleAIPolish(expense.id, getExpenseDescription(expense), 'expense')}
+                          disabled={polishing === expense.id}
+                          className="px-2 py-1 rounded text-xs font-500 flex items-center gap-1 transition-colors"
+                          style={{ background: 'var(--navy-100)', color: 'var(--navy-600)' }}
+                          title="AI polish description"
+                        >
+                          {polishing === expense.id ? (
+                            <div className="w-3 h-3 border border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--navy-600)', borderTopColor: 'transparent' }} />
+                          ) : (
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                            </svg>
+                          )}
+                          Polish
+                        </button>
+                      )}
+                    </div>
                     <p className="mb-2" style={{ color: 'var(--text-secondary)' }}>
                       {getJobNumber(expense.jobId)} - {getJobName(expense.jobId)}
                     </p>
@@ -489,7 +585,27 @@ export default function Approvals() {
                     <h3 className="font-display text-lg font-600 mb-1" style={{ color: 'var(--text-primary)' }}>
                       {getJobNumber(ticket.jobId)} - {getJobName(ticket.jobId)}
                     </h3>
-                    <p className="mb-3" style={{ color: 'var(--text-secondary)' }}>{ticket.notes}</p>
+                    <div className="flex items-center gap-2 mb-3">
+                      <p style={{ color: 'var(--text-secondary)' }}>{getTMNotes(ticket)}</p>
+                      {!approved && !rejected && (
+                        <button
+                          onClick={() => handleAIPolish(ticket.id, getTMNotes(ticket), 'tm')}
+                          disabled={polishing === ticket.id}
+                          className="px-2 py-1 rounded text-xs font-500 flex items-center gap-1 transition-colors flex-shrink-0"
+                          style={{ background: 'var(--navy-100)', color: 'var(--navy-600)' }}
+                          title="AI polish description"
+                        >
+                          {polishing === ticket.id ? (
+                            <div className="w-3 h-3 border border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--navy-600)', borderTopColor: 'transparent' }} />
+                          ) : (
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                            </svg>
+                          )}
+                          Polish
+                        </button>
+                      )}
+                    </div>
                     <div className="grid grid-cols-2 gap-4 mb-3">
                       <div>
                         <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Labor hours</p>
@@ -497,9 +613,69 @@ export default function Approvals() {
                       </div>
                       <div>
                         <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Material cost</p>
-                        <p className="font-600" style={{ color: 'var(--text-primary)' }}>${materialTotal.toFixed(2)}</p>
+                        <button
+                          onClick={() => toggleMaterialsExpand(ticket.id)}
+                          className="font-600 flex items-center gap-1 transition-colors"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          ${materialTotal.toFixed(2)}
+                          <svg 
+                            className={`w-4 h-4 transition-transform ${expandedMaterials.has(ticket.id) ? 'rotate-180' : ''}`}
+                            fill="none" 
+                            stroke="currentColor" 
+                            viewBox="0 0 24 24"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </button>
                       </div>
                     </div>
+                    
+                    {/* Expanded materials breakdown */}
+                    {expandedMaterials.has(ticket.id) && ticket.materials.length > 0 && (
+                      <div 
+                        className="rounded-lg p-3 mb-3"
+                        style={{ background: 'var(--neutral-50)', border: '1px solid var(--border-subtle)' }}
+                      >
+                        <p className="text-xs font-600 mb-2" style={{ color: 'var(--text-muted)' }}>
+                          Materials breakdown {isOfficeManager && '(part numbers visible)'}
+                        </p>
+                        <table className="w-full text-sm">
+                          <thead>
+                            <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                              <th className="text-left pb-2 font-500" style={{ color: 'var(--text-secondary)' }}>Item</th>
+                              {isOfficeManager && (
+                                <th className="text-left pb-2 font-500" style={{ color: 'var(--text-secondary)' }}>Part #</th>
+                              )}
+                              <th className="text-right pb-2 font-500" style={{ color: 'var(--text-secondary)' }}>Qty</th>
+                              <th className="text-right pb-2 font-500" style={{ color: 'var(--text-secondary)' }}>Cost</th>
+                              <th className="text-right pb-2 font-500" style={{ color: 'var(--text-secondary)' }}>Total</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {ticket.materials.map((mat, idx) => {
+                              const partNumber = findPartNumber(mat.item);
+                              return (
+                                <tr key={idx} style={{ borderBottom: idx < ticket.materials.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}>
+                                  <td className="py-2" style={{ color: 'var(--text-primary)' }}>{mat.item}</td>
+                                  {isOfficeManager && (
+                                    <td className="py-2 font-mono text-xs" style={{ color: 'var(--navy-600)' }}>
+                                      {partNumber || <span style={{ color: 'var(--text-muted)' }}>Custom</span>}
+                                    </td>
+                                  )}
+                                  <td className="py-2 text-right" style={{ color: 'var(--text-secondary)' }}>{mat.quantity}</td>
+                                  <td className="py-2 text-right" style={{ color: 'var(--text-secondary)' }}>${mat.cost.toFixed(2)}</td>
+                                  <td className="py-2 text-right font-500" style={{ color: 'var(--text-primary)' }}>
+                                    ${(mat.quantity * mat.cost).toFixed(2)}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                    
                     <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                       {new Date(ticket.date).toLocaleDateString()} • Submitted by {getEmployeeName(ticket.submittedBy)}
                       {ticket.signedBy && ` • Signed by: ${ticket.signedBy}`}
