@@ -10,7 +10,7 @@ export default function PhoneMockup({ children, showFrame = true }: PhoneMockupP
 
   return (
     <div 
-      className="min-h-screen flex items-center justify-center p-8"
+      className="min-h-screen flex items-center justify-center py-4 px-8"
       style={{ background: 'var(--navy-800)' }}
     >
       {/* Phone Frame */}
@@ -19,7 +19,7 @@ export default function PhoneMockup({ children, showFrame = true }: PhoneMockupP
         style={{
           width: '390px',
           height: '800px',
-          transform: 'scale(min(1, (100vh - 80px) / 800px, (100vw - 80px) / 390px))',
+          transform: 'scale(min(1, (100vh - 32px) / 800px, (100vw - 64px) / 390px))',
         }}
       >
         {/* Phone outer frame */}

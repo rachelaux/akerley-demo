@@ -72,7 +72,7 @@ export function DemoProvider({ children }: DemoProviderProps) {
       } else {
         // Has role, navigate to last mobile route or default
         const lastRoute = localStorage.getItem('demoLastMobileRoute');
-        router.push(lastRoute || '/mobile/time-entry');
+        router.push(lastRoute || '/mobile/jobs');
       }
     } else {
       // Desktop view
@@ -93,7 +93,7 @@ export function DemoProvider({ children }: DemoProviderProps) {
     // After setting role, navigate to mobile
     setShowRoleModal(false);
     const lastRoute = localStorage.getItem('demoLastMobileRoute');
-    router.push(lastRoute || '/mobile/time-entry');
+    router.push(lastRoute || '/mobile/jobs');
   }, [router]);
 
   const clearRole = useCallback(() => {

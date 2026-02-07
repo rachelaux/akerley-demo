@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { mockJobs, mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobNumber, getBillingStatusLabel, BillingStatus, BILLING_STAGES, getBillingStageIndex, mockEmployees, TimeEntry, Expense, TMTicket, getJobTypeLabel, TM_BILLING_STAGES, checkBudgetStatus, calculateJobCosts } from '@/lib/mockData';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import DashboardHeader from '@/components/DashboardHeader';
 
 const getBillingStatusStyle = (status: BillingStatus) => {
   switch (status) {
@@ -228,33 +229,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
-      {/* Header */}
-      <header 
-        className="sticky top-0 z-40 px-8 py-4"
-        style={{ 
-          background: 'var(--surface-raised)',
-          borderBottom: '1px solid var(--border-subtle)'
-        }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard">
-            <img 
-              src="/akerley-logo.png" 
-              alt="Akerley Technologies" 
-              className="h-14"
-            />
-          </Link>
-          <nav className="flex items-center gap-6">
-            <Link
-              href="/dashboard/settings/integrations"
-              className="text-sm font-500 transition-colors"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Integrations
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DashboardHeader />
 
       <div className="max-w-7xl mx-auto py-8 px-6">
         {/* Page Header */}
@@ -281,51 +256,6 @@ export default function Dashboard() {
             New job
           </Link>
         </div>
-
-        {/* Navigation Tabs */}
-        <nav 
-          className="flex gap-8 mb-8 pb-3"
-          style={{ borderBottom: '1px solid var(--border-subtle)' }}
-        >
-          <Link
-            href="/dashboard"
-            className="text-sm font-600 pb-3 -mb-3.5 transition-colors"
-            style={{ 
-              color: 'var(--orange-500)',
-              borderBottom: '2px solid var(--orange-500)'
-            }}
-          >
-            Overview
-          </Link>
-          <Link
-            href="/dashboard/helpdesk"
-            className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Help desk
-          </Link>
-          <Link
-            href="/dashboard/approvals"
-            className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Approvals
-          </Link>
-          <Link
-            href="/dashboard/time-tracking"
-            className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Labor
-          </Link>
-          <Link
-            href="/dashboard/calendar"
-            className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Calendar
-          </Link>
-        </nav>
 
         {/* Job Selector */}
         <div className="mb-6">
@@ -368,6 +298,32 @@ export default function Dashboard() {
 
         {job && (
           <>
+            {/* Job Header with Prominent Job Code */}
+            <div className="mb-6 flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-4">
+                <div 
+                  className="px-4 py-2 rounded-xl font-mono"
+                  style={{ 
+                    background: 'var(--navy-100)',
+                    border: '2px solid var(--navy-300)'
+                  }}
+                >
+                  <p className="text-xs font-500 mb-0.5" style={{ color: 'var(--navy-500)' }}>Job code</p>
+                  <p className="text-xl font-700 tracking-wide" style={{ color: 'var(--navy-700)' }}>
+                    {getJobNumber(job.id)}
+                  </p>
+                </div>
+                <div>
+                  <h2 className="font-display text-xl font-600" style={{ color: 'var(--text-primary)' }}>
+                    {job.name}
+                  </h2>
+                  <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                    Budget: ${job.budget.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             {/* Billing Progress */}
             <div 
               className="rounded-xl overflow-hidden mb-8"

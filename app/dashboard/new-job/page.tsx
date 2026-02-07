@@ -3,9 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import SmartVoiceInput from '@/components/SmartVoiceInput';
-import { parseJobVoiceInput } from '@/lib/voiceParser';
 import { JobType, getJobTypeLabel } from '@/lib/mockData';
+import DashboardHeader from '@/components/DashboardHeader';
 
 // Job number generation based on type
 const generateJobNumber = (jobType: JobType, customNumber?: string): string => {
@@ -82,24 +81,6 @@ export default function NewJob() {
   const [gcSuper, setGcSuper] = useState('');
   const [gcSuperCell, setGcSuperCell] = useState('');
 
-  const handleVoiceInput = (transcript: string) => {
-    const parsed = parseJobVoiceInput(transcript);
-    if (parsed.jobName) setJobName(parsed.jobName);
-    if (parsed.customer) setCustomer(parsed.customer);
-    if (parsed.customerContact) setCustomerContact(parsed.customerContact);
-    if (parsed.siteAddress) setSiteAddress(parsed.siteAddress);
-    if (parsed.billingAddress) setBillingAddress(parsed.billingAddress);
-    if (parsed.generalContractor) setGeneralContractor(parsed.generalContractor);
-    if (parsed.gcPM) setGcPM(parsed.gcPM);
-    if (parsed.gcSuper) setGcSuper(parsed.gcSuper);
-    if (parsed.projectManager) setProjectManager(parsed.projectManager);
-    if (parsed.estimator) setEstimator(parsed.estimator);
-    if (parsed.projectBidAmt) setProjectBidAmt(parsed.projectBidAmt);
-    if (parsed.laborAmt) setLaborAmt(parsed.laborAmt);
-    if (parsed.overhead) setOverhead(parsed.overhead);
-    if (parsed.markup) setMarkup(parsed.markup);
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
@@ -139,30 +120,21 @@ export default function NewJob() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
-      {/* Header */}
-      <div className="px-8 py-6" style={{ background: 'var(--navy-800)' }}>
-        <div className="max-w-7xl mx-auto">
-          <h1 className="font-display text-2xl font-700 text-white">Create new job</h1>
-          <p className="mt-1" style={{ color: 'var(--navy-300)' }}>Akerley Technologies</p>
-        </div>
-      </div>
+      <DashboardHeader />
 
-      <div className="max-w-7xl mx-auto px-8 py-8">
-        <div className="mb-6">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center text-sm transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Page header */}
+        <div className="mb-8">
+          <h1 
+            className="font-display text-fluid-lg font-700 mb-1"
+            style={{ color: 'var(--text-primary)' }}
           >
-            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to dashboard
-          </Link>
+            Create new job
+          </h1>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Enter job details or use voice input
+          </p>
         </div>
-
-        {/* Smart voice input */}
-        <SmartVoiceInput onTranscript={handleVoiceInput} />
 
         <form onSubmit={handleSubmit}>
           {/* Job information section */}

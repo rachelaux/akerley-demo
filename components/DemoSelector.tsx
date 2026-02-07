@@ -29,7 +29,7 @@ export default function DemoSelector() {
           {/* Logo */}
           <div className="mb-12 text-center">
             <img 
-              src="/akerley-logo.png" 
+              src="/Akerley-Tech-Logo-Modern-Blue.svg" 
               alt="Akerley Technologies" 
               className="h-24 lg:h-32 mx-auto mb-8"
             />

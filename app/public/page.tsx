@@ -28,7 +28,7 @@ export default function PublicAbout() {
             className="text-xl mb-8"
             style={{ color: 'rgba(255,255,255,0.8)' }}
           >
-            Full-service design, installation, and maintenance of voice and data networks. Hill-Rom certified. HIPAA compliant.
+            Full-service design, installation, and maintenance of voice and data networks.<br />Hill-Rom certified. HIPAA compliant.
           </p>
           <div className="flex gap-4 justify-center flex-wrap">
             <Link
@@ -49,21 +49,6 @@ export default function PublicAbout() {
             >
               Join our team
             </Link>
-          </div>
-          {/* Credentials */}
-          <div className="flex justify-center gap-6 mt-10">
-            <div 
-              className="px-4 py-2 rounded-full text-sm font-500"
-              style={{ background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.9)' }}
-            >
-              Hill-Rom Certified Installer
-            </div>
-            <div 
-              className="px-4 py-2 rounded-full text-sm font-500"
-              style={{ background: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.9)' }}
-            >
-              HIPAA Compliant
-            </div>
           </div>
         </div>
       </section>
@@ -306,6 +291,33 @@ export default function PublicAbout() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Emergency Contact Banner */}
+      <section className="px-6 py-8">
+        <div 
+          className="max-w-4xl mx-auto p-6 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4"
+          style={{ background: 'var(--navy-800)', border: '2px solid var(--navy-600)' }}
+        >
+          <div className="flex items-center gap-4">
+            <div 
+              className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{ background: 'var(--orange-500)' }}
+            >
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-sm font-600 text-white opacity-80">Emergency service line</p>
+              <p className="text-2xl font-700 text-white tracking-wide">(717) 786-4185</p>
+            </div>
+          </div>
+          <p className="text-sm text-center md:text-right" style={{ color: 'rgba(255,255,255,0.7)' }}>
+            Available 24/7 for urgent issues<br />
+            <span style={{ color: 'var(--orange-400)' }}>Healthcare facilities prioritized</span>
+          </p>
         </div>
       </section>
 

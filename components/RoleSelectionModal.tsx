@@ -125,7 +125,7 @@ export default function RoleSelectionModal() {
               style={{ background: 'var(--navy-800)' }}
             >
               <img 
-                src="/akerley-logo.png" 
+                src="/akerley-logo.svg" 
                 alt="Akerley Technologies" 
                 className="h-8 mb-4"
               />

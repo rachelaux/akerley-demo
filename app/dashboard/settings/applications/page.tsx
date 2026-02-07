@@ -8,6 +8,7 @@ import {
   JobApplication,
   getApplicationStatusLabel,
 } from '@/lib/mockData';
+import DashboardHeader from '@/components/DashboardHeader';
 
 export default function ApplicationsPage() {
   const [applications, setApplications] = useState<JobApplication[]>(mockJobApplications);
@@ -81,57 +82,7 @@ export default function ApplicationsPage() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
-      {/* Header */}
-      <header
-        className="sticky top-0 z-40 px-8 py-4"
-        style={{
-          background: 'var(--surface-raised)',
-          borderBottom: '1px solid var(--border-subtle)',
-        }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard" className="flex items-center gap-3">
-            <img
-              src="/akerley-logo.png"
-              alt="Akerley Technologies"
-              className="h-14"
-            />
-          </Link>
-          <nav className="flex items-center gap-6">
-            <Link
-              href="/dashboard"
-              className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Jobs
-            </Link>
-            <Link
-              href="/dashboard/helpdesk"
-              className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Help desk
-            </Link>
-            <Link
-              href="/dashboard/settings/applications"
-              className="text-sm font-600 pb-3 -mb-3.5 transition-colors"
-              style={{ 
-                color: 'var(--orange-600)',
-                borderBottom: '2px solid var(--orange-500)',
-              }}
-            >
-              Applications
-            </Link>
-            <Link
-              href="/dashboard/settings/integrations"
-              className="text-sm font-500 pb-3 -mb-3.5 transition-colors"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Settings
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DashboardHeader />
 
       <div className="max-w-7xl mx-auto px-8 py-8">
         {/* Page header */}

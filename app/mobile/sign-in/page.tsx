@@ -70,7 +70,7 @@ export default function MobileSignIn() {
       if (user.role === 'owner' || user.role === 'pm') {
         router.push('/mobile/approvals');
       } else {
-        router.push('/mobile/time-entry');
+        router.push('/mobile/jobs');
       }
     }
   };

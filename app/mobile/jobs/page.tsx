@@ -251,39 +251,63 @@ export default function MobileJobs() {
 
         <div className="flex-1 overflow-y-auto pb-20 phone-content">
           <div className="px-4 py-4">
-            {/* Time Entry Reminder Banner */}
-            <button
-              onClick={() => {
-                toast.info('Daily time reminder', {
-                  description: 'Make sure to log your hours for each job you worked on.',
-                });
-              }}
-              className="w-full p-4 rounded-xl mb-4 flex items-center gap-3 text-left transition-colors"
+            {/* Time Entry Reminder Banner - Enhanced */}
+            <div
+              className="w-full p-4 rounded-xl mb-4"
               style={{ 
                 background: 'var(--warning-light)',
                 border: '1px solid var(--warning)'
               }}
             >
-              <div 
-                className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-                style={{ background: 'var(--warning)' }}
+              <div className="flex items-start gap-3">
+                <div 
+                  className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+                  style={{ background: 'var(--warning)' }}
+                >
+                  <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <p className="font-600 text-sm mb-1" style={{ color: 'var(--warning-dark)' }}>
+                    Daily time reminder - 5:00 PM
+                  </p>
+                  <p className="text-xs mb-2" style={{ color: 'var(--text-muted)' }}>
+                    Make sure to log your hours for each job you worked on today.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <span 
+                      className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full font-500"
+                      style={{ background: 'rgba(0,0,0,0.08)', color: 'var(--warning-dark)' }}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--error)' }} />
+                      2 jobs missing time
+                    </span>
+                    <span 
+                      className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full font-500"
+                      style={{ background: 'rgba(0,0,0,0.08)', color: 'var(--warning-dark)' }}
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'var(--orange-500)' }} />
+                      1 expense to submit
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <button
+                onClick={() => {
+                  toast.success('Reminder snoozed', {
+                    description: 'We\'ll remind you again at 7:00 PM.',
+                  });
+                }}
+                className="mt-3 w-full py-2 rounded-lg text-xs font-600 transition-colors"
+                style={{ 
+                  background: 'rgba(255,255,255,0.7)',
+                  color: 'var(--warning-dark)'
+                }}
               >
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div className="flex-1">
-                <p className="font-600 text-sm" style={{ color: 'var(--warning-dark)' }}>
-                  Submit yesterday's time
-                </p>
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Tap any job below to add your hours
-                </p>
-              </div>
-              <svg className="w-5 h-5 flex-shrink-0" style={{ color: 'var(--warning)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
+                Snooze for 2 hours
+              </button>
+            </div>
 
             {/* Stats row */}
             <div className="flex gap-4 mb-6">
@@ -330,8 +354,8 @@ export default function MobileJobs() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1.5">
                             <span 
-                              className="text-xs font-600"
-                              style={{ color: 'var(--text-muted)' }}
+                              className="px-2 py-1 rounded-md text-xs font-700 font-mono tracking-wide"
+                              style={{ background: 'var(--navy-100)', color: 'var(--navy-700)', border: '1px solid var(--navy-200)' }}
                             >
                               {getJobNumber(job.id)}
                             </span>
@@ -603,6 +627,43 @@ export default function MobileJobs() {
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                             </svg>
                           </button>
+
+                          {/* Mark Job Complete button */}
+                          {job.status === 'active' && (
+                            <button
+                              onClick={() => {
+                                setJobs(prev => prev.map(j => 
+                                  j.id === job.id 
+                                    ? { ...j, status: 'completed' as const, billingStatus: 'ready_for_final' as BillingStatus }
+                                    : j
+                                ));
+                                toast.success('Job marked complete', {
+                                  description: `${job.name} has been sent to Rich for final approval.`,
+                                });
+                              }}
+                              className="w-full flex items-center justify-center gap-2 p-3 rounded-lg mb-3 font-600 text-sm text-white transition-colors"
+                              style={{ background: 'var(--success)' }}
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              Mark job complete
+                            </button>
+                          )}
+                          
+                          {job.status === 'completed' && (
+                            <div 
+                              className="w-full flex items-center justify-center gap-2 p-3 rounded-lg mb-3"
+                              style={{ background: 'var(--success-light)' }}
+                            >
+                              <svg className="w-4 h-4" style={{ color: 'var(--success)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              </svg>
+                              <span className="font-600 text-sm" style={{ color: 'var(--success)' }}>
+                                Completed - Sent to Rich for approval
+                              </span>
+                            </div>
+                          )}
 
                           {/* Billing actions - different flow based on job type */}
                           {permissions.canMarkBillingReady && (
@@ -886,7 +947,7 @@ export default function MobileJobs() {
                     >
                       <option value="Materials">Materials</option>
                       <option value="Fuel">Fuel</option>
-                      <option value="Lodging">Lodging</option>
+                      <option value="Hotel/Lodging">Hotel/Lodging</option>
                       <option value="Meals">Meals</option>
                       <option value="Tools">Tools</option>
                       <option value="Other">Other</option>

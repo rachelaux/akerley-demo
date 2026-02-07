@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { mockEmployees, mockTimeEntries, mockJobs, getEmployeeName, getJobName, getJobNumber } from '@/lib/mockData';
 import Link from 'next/link';
+import DashboardHeader from '@/components/DashboardHeader';
 
 type TimeFilter = 'week' | 'month' | 'all';
 
@@ -45,54 +46,40 @@ export default function JobLaborPage() {
   const laborBudgetUsed = (totalLaborCost / laborBudget) * 100;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-black text-white px-8 py-6">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-2xl font-bold">Spectra Electrical Construction</h1>
-          <p className="text-gray-300 mt-1">Project Dashboard</p>
-        </div>
-      </div>
+    <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
+      <DashboardHeader />
 
-      <div className="max-w-7xl mx-auto px-8 py-8">
-        {/* Top Bar: Navigation + CTA */}
-        <div className="flex items-center justify-between mb-8">
-          {/* Top Navigation - Business-wide views */}
-          <nav className="flex gap-8 border-b border-gray-300 pb-4">
-            <Link
-              href="/dashboard"
-              className="text-base font-semibold border-b-2 border-black pb-4 whitespace-nowrap -mb-px"
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        {/* Page header */}
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <h1 
+              className="font-display text-fluid-lg font-700 mb-1"
+              style={{ color: 'var(--text-primary)' }}
             >
-              Jobs Overview
-            </Link>
-            <Link
-              href="/dashboard/approvals"
-              className="text-base font-medium text-gray-500 hover:text-gray-900 pb-4 whitespace-nowrap"
-            >
-              Approvals
-            </Link>
-            <Link
-              href="/dashboard/time-tracking"
-              className="text-base font-medium text-gray-500 hover:text-gray-900 pb-4 whitespace-nowrap"
-            >
-              Labor Analysis
-            </Link>
-          </nav>
-
-          {/* Primary CTA */}
+              Job labor breakdown
+            </h1>
+            <p style={{ color: 'var(--text-secondary)' }}>
+              Analyze labor costs for this project
+            </p>
+          </div>
           <Link
             href="/dashboard/new-job"
-            className="inline-flex items-center px-6 py-3 bg-black text-white rounded-lg font-bold hover:bg-gray-800 transition-colors shadow-lg"
+            className="inline-flex items-center px-4 py-2 rounded-lg font-600 text-white transition-all"
+            style={{ background: 'var(--orange-500)' }}
           >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            New Job
+            New job
           </Link>
         </div>
 
         {/* Job Selector */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div 
+          className="rounded-xl p-6 mb-6"
+          style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+        >
           <div className="flex justify-between items-center mb-3">
             <label className="block text-sm font-medium text-gray-700">
               Select Job

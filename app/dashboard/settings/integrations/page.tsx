@@ -2,48 +2,24 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
+import DashboardHeader from '@/components/DashboardHeader';
 
 export default function IntegrationsPage() {
   const [emailConnected, setEmailConnected] = useState(false);
+  const [smsEnabled, setSmsEnabled] = useState(false);
+  const [smsSettings, setSmsSettings] = useState({
+    helpDeskTickets: true,
+    approvalRequests: true,
+    jobUpdates: false,
+    timeReminders: true,
+  });
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
-      {/* Header */}
-      <header 
-        className="sticky top-0 z-40 px-8 py-4"
-        style={{ 
-          background: 'var(--surface-raised)',
-          borderBottom: '1px solid var(--border-subtle)'
-        }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard">
-            <img src="/akerley-logo.png" alt="Akerley Technologies" className="h-14" />
-          </Link>
-          <nav className="flex items-center gap-6">
-            <Link
-              href="/dashboard/settings/integrations"
-              className="text-sm font-600 transition-colors"
-              style={{ color: 'var(--orange-500)' }}
-            >
-              Integrations
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DashboardHeader />
 
       <div className="max-w-7xl mx-auto py-8 px-6">
-        {/* Back navigation */}
-        <Link 
-          href="/dashboard" 
-          className="inline-flex items-center text-sm font-500 mb-6 transition-colors"
-          style={{ color: 'var(--text-secondary)' }}
-        >
-          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to dashboard
-        </Link>
 
         <div className="mb-8">
           <h1 
@@ -55,6 +31,40 @@ export default function IntegrationsPage() {
           <p style={{ color: 'var(--text-secondary)' }}>
             Connect your external tools and services
           </p>
+        </div>
+
+        {/* Built-in replacements banner */}
+        <div 
+          className="mb-6 p-4 rounded-xl flex items-start gap-4"
+          style={{ 
+            background: 'var(--success-light)',
+            border: '1px solid var(--success)'
+          }}
+        >
+          <div 
+            className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+            style={{ background: 'var(--success)' }}
+          >
+            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div className="flex-1">
+            <p className="font-600 mb-1" style={{ color: 'var(--success-dark)' }}>
+              Built-in features that replace external tools
+            </p>
+            <div className="flex flex-wrap gap-4 text-sm" style={{ color: 'var(--success)' }}>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full" style={{ background: 'var(--success)' }} />
+                <span><strong>Time tracking</strong> – replaces Harvest</span>
+                <span className="text-xs opacity-75">(Harvest was acquired by Plantronics)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full" style={{ background: 'var(--success)' }} />
+                <span><strong>Help desk</strong> – replaces Zendesk</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Integrations grid */}
@@ -321,7 +331,7 @@ export default function IntegrationsPage() {
             </button>
           </div>
 
-          {/* SMS Notifications - coming soon */}
+          {/* SMS Notifications */}
           <div 
             className="rounded-xl p-6"
             style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
@@ -330,11 +340,11 @@ export default function IntegrationsPage() {
               <div className="flex items-center gap-4">
                 <div 
                   className="w-12 h-12 rounded-lg flex items-center justify-center"
-                  style={{ background: 'var(--neutral-100)' }}
+                  style={{ background: smsEnabled ? 'var(--success-light)' : 'var(--neutral-100)' }}
                 >
                   <svg 
                     className="w-6 h-6" 
-                    style={{ color: 'var(--text-muted)' }}
+                    style={{ color: smsEnabled ? 'var(--success)' : 'var(--text-muted)' }}
                     fill="none" 
                     stroke="currentColor" 
                     viewBox="0 0 24 24"
@@ -351,23 +361,105 @@ export default function IntegrationsPage() {
                   </p>
                 </div>
               </div>
-              <span 
-                className="px-3 py-1 text-xs font-600 rounded-lg"
-                style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
-              >
-                Future
-              </span>
+              {smsEnabled && (
+                <span 
+                  className="px-3 py-1 text-xs font-600 rounded-lg"
+                  style={{ background: 'var(--success-light)', color: 'var(--success)' }}
+                >
+                  Enabled
+                </span>
+              )}
             </div>
             <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>
               Send text message alerts for help desk tickets, approval requests, and job updates.
             </p>
-            <button
-              disabled
-              className="w-full px-4 py-2 rounded-lg font-600 text-sm transition-colors cursor-not-allowed"
-              style={{ background: 'var(--neutral-100)', color: 'var(--text-muted)' }}
-            >
-              Future consideration
-            </button>
+            
+            {!smsEnabled ? (
+              <button
+                onClick={() => {
+                  setSmsEnabled(true);
+                  toast.success('SMS notifications enabled', {
+                    description: 'Configure which alerts to receive below.',
+                  });
+                }}
+                className="w-full px-4 py-2 rounded-lg font-600 text-sm text-white transition-colors"
+                style={{ background: 'var(--success)' }}
+              >
+                Enable SMS alerts
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <div 
+                  className="p-3 rounded-lg"
+                  style={{ background: 'var(--neutral-50)' }}
+                >
+                  <div className="space-y-3">
+                    <label className="flex items-center justify-between cursor-pointer">
+                      <span className="text-sm" style={{ color: 'var(--text-primary)' }}>Help desk tickets</span>
+                      <button
+                        onClick={() => setSmsSettings(s => ({ ...s, helpDeskTickets: !s.helpDeskTickets }))}
+                        className="w-11 h-6 rounded-full transition-colors relative"
+                        style={{ background: smsSettings.helpDeskTickets ? 'var(--success)' : 'var(--neutral-300)' }}
+                      >
+                        <div 
+                          className="w-5 h-5 rounded-full bg-white absolute top-0.5 transition-all shadow-sm"
+                          style={{ left: smsSettings.helpDeskTickets ? '22px' : '2px' }}
+                        />
+                      </button>
+                    </label>
+                    <label className="flex items-center justify-between cursor-pointer">
+                      <span className="text-sm" style={{ color: 'var(--text-primary)' }}>Approval requests</span>
+                      <button
+                        onClick={() => setSmsSettings(s => ({ ...s, approvalRequests: !s.approvalRequests }))}
+                        className="w-11 h-6 rounded-full transition-colors relative"
+                        style={{ background: smsSettings.approvalRequests ? 'var(--success)' : 'var(--neutral-300)' }}
+                      >
+                        <div 
+                          className="w-5 h-5 rounded-full bg-white absolute top-0.5 transition-all shadow-sm"
+                          style={{ left: smsSettings.approvalRequests ? '22px' : '2px' }}
+                        />
+                      </button>
+                    </label>
+                    <label className="flex items-center justify-between cursor-pointer">
+                      <span className="text-sm" style={{ color: 'var(--text-primary)' }}>Job updates</span>
+                      <button
+                        onClick={() => setSmsSettings(s => ({ ...s, jobUpdates: !s.jobUpdates }))}
+                        className="w-11 h-6 rounded-full transition-colors relative"
+                        style={{ background: smsSettings.jobUpdates ? 'var(--success)' : 'var(--neutral-300)' }}
+                      >
+                        <div 
+                          className="w-5 h-5 rounded-full bg-white absolute top-0.5 transition-all shadow-sm"
+                          style={{ left: smsSettings.jobUpdates ? '22px' : '2px' }}
+                        />
+                      </button>
+                    </label>
+                    <label className="flex items-center justify-between cursor-pointer">
+                      <span className="text-sm" style={{ color: 'var(--text-primary)' }}>Time reminders</span>
+                      <button
+                        onClick={() => setSmsSettings(s => ({ ...s, timeReminders: !s.timeReminders }))}
+                        className="w-11 h-6 rounded-full transition-colors relative"
+                        style={{ background: smsSettings.timeReminders ? 'var(--success)' : 'var(--neutral-300)' }}
+                      >
+                        <div 
+                          className="w-5 h-5 rounded-full bg-white absolute top-0.5 transition-all shadow-sm"
+                          style={{ left: smsSettings.timeReminders ? '22px' : '2px' }}
+                        />
+                      </button>
+                    </label>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setSmsEnabled(false);
+                    toast.info('SMS notifications disabled');
+                  }}
+                  className="w-full px-4 py-2 rounded-lg font-600 text-sm transition-colors"
+                  style={{ background: 'var(--neutral-100)', color: 'var(--text-primary)' }}
+                >
+                  Disable SMS
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

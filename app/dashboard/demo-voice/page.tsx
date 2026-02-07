@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import VoiceInput from '@/components/VoiceInput';
+import DashboardHeader from '@/components/DashboardHeader';
 
 export default function VoiceDemo() {
   const [notes, setNotes] = useState('');
@@ -10,44 +11,21 @@ export default function VoiceDemo() {
   const [description, setDescription] = useState('');
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-8 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard">
-              <img src="/akerley-logo.png" alt="Akerley Technologies" className="h-12 cursor-pointer" />
-            </Link>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/dashboard/settings/integrations"
-              className="text-sm font-medium text-gray-700 hover:text-gray-900"
-            >
-              Integrations
-            </Link>
-            <Link
-              href="/dashboard/settings"
-              className="text-sm font-medium text-gray-700 hover:text-gray-900"
-            >
-              Settings
-            </Link>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
+      <DashboardHeader />
 
-      <div className="max-w-4xl mx-auto py-8">
-        {/* Back Navigation */}
-        <Link href="/dashboard" className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 mb-6">
-          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to Dashboard
-        </Link>
-
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        {/* Page header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Voice Input Demo</h1>
-          <p className="text-gray-600">Use voice-to-text to quickly fill out forms and reduce manual data entry</p>
+          <h1 
+            className="font-display text-fluid-lg font-700 mb-1"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            Voice Input Demo
+          </h1>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Use voice-to-text to quickly fill out forms and reduce manual data entry
+          </p>
         </div>
 
         {/* Info Box */}

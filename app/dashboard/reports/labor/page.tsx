@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { mockEmployees, mockTimeEntries, getJobName, getJobNumber } from '@/lib/mockData';
 import { getRoleDisplayName } from '@/lib/rolePermissions';
 import Link from 'next/link';
+import DashboardHeader from '@/components/DashboardHeader';
 
 type TimeFilter = 'week' | 'month' | 'ytd';
 
-export default function TimeTracking() {
+export default function LaborReport() {
   const [filter, setFilter] = useState<TimeFilter>('week');
   const [selectedEmployee, setSelectedEmployee] = useState<string>('all');
 
@@ -32,28 +33,22 @@ export default function TimeTracking() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
-      {/* Header */}
-      <header 
-        className="sticky top-0 z-40 px-8 py-4"
-        style={{ background: 'var(--surface-raised)', borderBottom: '1px solid var(--border-subtle)' }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard">
-            <img src="/akerley-logo.png" alt="Akerley Technologies" className="h-14" />
-          </Link>
-          <nav className="flex items-center gap-6">
-            <Link
-              href="/dashboard/settings/integrations"
-              className="text-sm font-500 transition-colors"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Integrations
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DashboardHeader />
 
       <div className="max-w-7xl mx-auto py-8 px-6">
+        {/* Breadcrumb */}
+        <nav className="flex items-center gap-2 mb-4 text-sm">
+          <Link 
+            href="/dashboard/reports" 
+            className="transition-colors"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            Reports
+          </Link>
+          <span style={{ color: 'var(--text-muted)' }}>/</span>
+          <span style={{ color: 'var(--text-primary)' }}>Labor Analysis</span>
+        </nav>
+
         {/* Page header */}
         <div className="flex items-end justify-between mb-8">
           <div>
@@ -61,51 +56,22 @@ export default function TimeTracking() {
               className="font-display text-fluid-lg font-700 mb-1"
               style={{ color: 'var(--text-primary)' }}
             >
-              Labor analysis
+              Labor Analysis
             </h1>
             <p style={{ color: 'var(--text-secondary)' }}>
               Track hours and wages across your team
             </p>
           </div>
-          <Link
-            href="/dashboard/new-job"
-            className="inline-flex items-center px-4 py-2 rounded-lg font-600 text-white transition-all"
-            style={{ background: 'var(--orange-500)' }}
+          <button
+            className="inline-flex items-center px-4 py-2 rounded-lg font-600 transition-all"
+            style={{ background: 'var(--neutral-100)', color: 'var(--text-primary)', border: '1px solid var(--border-default)' }}
           >
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            New job
-          </Link>
+            Export
+          </button>
         </div>
-
-        {/* Navigation tabs */}
-        <nav 
-          className="flex gap-8 mb-8 pb-3"
-          style={{ borderBottom: '1px solid var(--border-subtle)' }}
-        >
-          <Link
-            href="/dashboard"
-            className="text-sm font-500 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Overview
-          </Link>
-          <Link
-            href="/dashboard/approvals"
-            className="text-sm font-500 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Approvals
-          </Link>
-          <Link
-            href="/dashboard/time-tracking"
-            className="text-sm font-600 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--orange-500)', borderBottom: '2px solid var(--orange-500)' }}
-          >
-            Labor
-          </Link>
-        </nav>
 
         {/* Summary cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">

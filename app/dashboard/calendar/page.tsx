@@ -4,33 +4,57 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { mockJobs, mockEmployees } from '@/lib/mockData';
+import DashboardHeader from '@/components/DashboardHeader';
 
 interface CalendarEvent {
   id: string;
   title: string;
   date: string;
-  type: 'vacation' | 'project' | 'reminder';
+  type: 'vacation' | 'project' | 'reminder' | 'equipment';
+  subType?: 'vehicle_inspection' | 'equipment_certification' | 'maintenance';
   employeeId?: string;
   jobId?: string;
   status?: 'pending' | 'approved' | 'rejected';
+  vehicleId?: string;
+  equipmentId?: string;
 }
 
 // Mock calendar events
 const initialEvents: CalendarEvent[] = [
+  // Projects
   { id: 'ev1', title: 'Chester County Hospital', date: '2026-01-29', type: 'project', jobId: 'j1' },
   { id: 'ev2', title: 'Chester County Hospital', date: '2026-01-30', type: 'project', jobId: 'j1' },
   { id: 'ev3', title: 'Main Street Medical', date: '2026-01-30', type: 'project', jobId: 'j2' },
-  { id: 'ev4', title: 'John Smith - Vacation', date: '2026-02-03', type: 'vacation', employeeId: 'e4', status: 'pending' },
-  { id: 'ev5', title: 'John Smith - Vacation', date: '2026-02-04', type: 'vacation', employeeId: 'e4', status: 'pending' },
-  { id: 'ev6', title: 'Van #1 Inspection Due', date: '2026-02-05', type: 'reminder' },
   { id: 'ev7', title: 'Downingtown Schools', date: '2026-02-10', type: 'project', jobId: 'j5' },
   { id: 'ev8', title: 'Downingtown Schools', date: '2026-02-11', type: 'project', jobId: 'j5' },
   { id: 'ev9', title: 'Downingtown Schools', date: '2026-02-12', type: 'project', jobId: 'j5' },
-  { id: 'ev10', title: 'Meter Certification Expires', date: '2026-02-15', type: 'reminder' },
+  
+  // Vacations
+  { id: 'ev4', title: 'John Smith - Vacation', date: '2026-02-03', type: 'vacation', employeeId: 'e4', status: 'pending' },
+  { id: 'ev5', title: 'John Smith - Vacation', date: '2026-02-04', type: 'vacation', employeeId: 'e4', status: 'pending' },
+  
+  // Equipment - Vehicle Inspections (Rich's van, etc.)
+  { id: 'eq1', title: 'Van #1 (Rich) - State Inspection', date: '2026-02-05', type: 'equipment', subType: 'vehicle_inspection', vehicleId: 'v1' },
+  { id: 'eq2', title: 'Van #2 (John) - State Inspection', date: '2026-02-18', type: 'equipment', subType: 'vehicle_inspection', vehicleId: 'v2' },
+  { id: 'eq3', title: 'Van #3 (Mike) - State Inspection', date: '2026-03-10', type: 'equipment', subType: 'vehicle_inspection', vehicleId: 'v3' },
+  
+  // Equipment - Certifications (meters, testers)
+  { id: 'eq4', title: 'Fluke Meter #1 - Certification Due', date: '2026-02-15', type: 'equipment', subType: 'equipment_certification', equipmentId: 'meter1' },
+  { id: 'eq5', title: 'Fluke Meter #2 - Certification Due', date: '2026-02-28', type: 'equipment', subType: 'equipment_certification', equipmentId: 'meter2' },
+  { id: 'eq6', title: 'Network Tester - Calibration Due', date: '2026-03-05', type: 'equipment', subType: 'equipment_certification', equipmentId: 'tester1' },
+  { id: 'eq7', title: 'Cable Analyzer - Annual Certification', date: '2026-04-01', type: 'equipment', subType: 'equipment_certification', equipmentId: 'analyzer1' },
+  
+  // Equipment - Maintenance
+  { id: 'eq8', title: 'Van #1 - Oil Change Due', date: '2026-02-20', type: 'equipment', subType: 'maintenance', vehicleId: 'v1' },
+  { id: 'eq9', title: 'Ladder Inspection', date: '2026-02-25', type: 'equipment', subType: 'maintenance', equipmentId: 'ladder1' },
+  
+  // General Reminders
+  { id: 'ev6', title: 'Insurance Renewal', date: '2026-02-28', type: 'reminder' },
+  { id: 'ev10', title: 'Quarterly Safety Meeting', date: '2026-03-01', type: 'reminder' },
 ];
 
 type ViewMode = 'month' | 'week';
-type FilterType = 'all' | 'vacations' | 'projects' | 'reminders';
+type FilterType = 'all' | 'vacations' | 'projects' | 'reminders' | 'equipment';
 
 export default function CalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>(initialEvents);
@@ -66,33 +90,28 @@ export default function CalendarPage() {
     return date.toISOString().split('T')[0];
   };
 
+  const getFilterType = (filter: FilterType): string => {
+    const filterMap: Record<FilterType, string> = {
+      'all': 'all',
+      'vacations': 'vacation',
+      'projects': 'project',
+      'reminders': 'reminder',
+      'equipment': 'equipment',
+    };
+    return filterMap[filter];
+  };
+
   const getEventsForDate = (date: Date) => {
     const dateStr = formatDate(date);
     return events.filter(e => {
-      if (filter !== 'all' && e.type !== filter.slice(0, -1)) return false; // remove 's' from filter
+      if (filter !== 'all' && e.type !== getFilterType(filter)) return false;
       return e.date === dateStr;
     });
   };
 
   const filteredEvents = filter === 'all' 
     ? events 
-    : events.filter(e => e.type === filter.slice(0, -1));
-
-  const pendingVacations = events.filter(e => e.type === 'vacation' && e.status === 'pending');
-
-  const handleApproveVacation = (eventIds: string[]) => {
-    setEvents(events.map(e => 
-      eventIds.includes(e.id) ? { ...e, status: 'approved' as const } : e
-    ));
-    toast.success('Vacation approved', { description: 'Employee has been notified.' });
-  };
-
-  const handleRejectVacation = (eventIds: string[]) => {
-    setEvents(events.map(e => 
-      eventIds.includes(e.id) ? { ...e, status: 'rejected' as const } : e
-    ));
-    toast.error('Vacation rejected', { description: 'Employee has been notified.' });
-  };
+    : events.filter(e => e.type === getFilterType(filter));
 
   const handleRequestVacation = () => {
     if (!vacationForm.startDate || !vacationForm.endDate) return;
@@ -121,7 +140,7 @@ export default function CalendarPage() {
   const days = getDaysInMonth(currentDate);
   const monthName = currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
 
-  const getEventColor = (type: string, status?: string) => {
+  const getEventColor = (type: string, status?: string, subType?: string) => {
     if (type === 'vacation') {
       if (status === 'approved') return { bg: 'var(--success-light)', color: 'var(--success)' };
       if (status === 'rejected') return { bg: 'var(--error-light)', color: 'var(--error)' };
@@ -129,31 +148,18 @@ export default function CalendarPage() {
     }
     if (type === 'project') return { bg: 'var(--navy-100)', color: 'var(--navy-700)' };
     if (type === 'reminder') return { bg: 'var(--orange-100)', color: 'var(--orange-700)' };
+    if (type === 'equipment') {
+      if (subType === 'vehicle_inspection') return { bg: '#dbeafe', color: '#1e40af' }; // blue
+      if (subType === 'equipment_certification') return { bg: '#fce7f3', color: '#be185d' }; // pink
+      if (subType === 'maintenance') return { bg: '#e0e7ff', color: '#4338ca' }; // indigo
+      return { bg: '#f3e8ff', color: '#7c3aed' }; // purple default
+    }
     return { bg: 'var(--neutral-100)', color: 'var(--neutral-700)' };
   };
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
-      {/* Header */}
-      <header 
-        className="sticky top-0 z-40 px-8 py-4"
-        style={{ background: 'var(--surface-raised)', borderBottom: '1px solid var(--border-subtle)' }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard">
-            <img src="/akerley-logo.png" alt="Akerley Technologies" className="h-14" />
-          </Link>
-          <nav className="flex items-center gap-6">
-            <Link
-              href="/dashboard/settings/integrations"
-              className="text-sm font-500 transition-colors"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Integrations
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DashboardHeader />
 
       <div className="max-w-7xl mx-auto py-8 px-6">
         {/* Page header */}
@@ -166,7 +172,7 @@ export default function CalendarPage() {
               Calendar
             </h1>
             <p style={{ color: 'var(--text-secondary)' }}>
-              Projects, vacations, and reminders
+              Projects, vacations, equipment, and reminders
             </p>
           </div>
           <button
@@ -180,34 +186,6 @@ export default function CalendarPage() {
             Request vacation
           </button>
         </div>
-
-        {/* Navigation tabs */}
-        <nav 
-          className="flex gap-8 mb-8 pb-3"
-          style={{ borderBottom: '1px solid var(--border-subtle)' }}
-        >
-          <Link
-            href="/dashboard"
-            className="text-sm font-500 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Overview
-          </Link>
-          <Link
-            href="/dashboard/approvals"
-            className="text-sm font-500 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Approvals
-          </Link>
-          <Link
-            href="/dashboard/calendar"
-            className="text-sm font-600 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--orange-500)', borderBottom: '2px solid var(--orange-500)' }}
-          >
-            Calendar
-          </Link>
-        </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Main calendar */}
@@ -245,16 +223,21 @@ export default function CalendarPage() {
                   </button>
                 </div>
                 <div className="flex items-center gap-2">
-                  {(['all', 'projects', 'vacations', 'reminders'] as FilterType[]).map(f => (
+                  {(['all', 'projects', 'vacations', 'equipment', 'reminders'] as FilterType[]).map(f => (
                     <button
                       key={f}
                       onClick={() => setFilter(f)}
-                      className="px-3 py-1.5 rounded-lg text-sm font-500 transition-colors"
+                      className="px-3 py-1.5 rounded-lg text-sm font-500 transition-colors flex items-center gap-1.5"
                       style={{ 
-                        background: filter === f ? 'var(--orange-100)' : 'var(--neutral-100)',
-                        color: filter === f ? 'var(--orange-700)' : 'var(--text-muted)'
+                        background: filter === f ? (f === 'equipment' ? 'var(--navy-100)' : 'var(--orange-100)') : 'var(--neutral-100)',
+                        color: filter === f ? (f === 'equipment' ? 'var(--navy-700)' : 'var(--orange-700)') : 'var(--text-muted)'
                       }}
                     >
+                      {f === 'equipment' && (
+                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                      )}
                       {f.charAt(0).toUpperCase() + f.slice(1)}
                     </button>
                   ))}
@@ -300,7 +283,7 @@ export default function CalendarPage() {
                           </p>
                           <div className="space-y-1">
                             {dayEvents.slice(0, 3).map(event => {
-                              const colors = getEventColor(event.type, event.status);
+                              const colors = getEventColor(event.type, event.status, event.subType);
                               return (
                                 <div
                                   key={event.id}
@@ -329,92 +312,65 @@ export default function CalendarPage() {
 
           {/* Sidebar */}
           <div className="space-y-6">
-            {/* Pending approvals */}
-            {pendingVacations.length > 0 && (
-              <div 
-                className="p-4 rounded-xl"
-                style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
-              >
-                <h3 className="font-600 mb-3" style={{ color: 'var(--text-primary)' }}>
-                  Pending vacation requests
-                </h3>
-                {/* Group by employee */}
-                {Object.entries(
-                  pendingVacations.reduce((acc, v) => {
-                    const key = v.employeeId || 'unknown';
-                    if (!acc[key]) acc[key] = [];
-                    acc[key].push(v);
-                    return acc;
-                  }, {} as Record<string, CalendarEvent[]>)
-                ).map(([empId, vacations]) => {
-                  const emp = mockEmployees.find(e => e.id === empId);
-                  const dates = vacations.map(v => v.date).sort();
-                  return (
-                    <div 
-                      key={empId}
-                      className="p-3 rounded-lg mb-2"
-                      style={{ background: 'var(--warning-light)' }}
-                    >
-                      <p className="font-600 text-sm mb-1" style={{ color: 'var(--text-primary)' }}>
-                        {emp?.name || 'Unknown'}
-                      </p>
-                      <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>
-                        {dates[0]} - {dates[dates.length - 1]} ({dates.length} days)
-                      </p>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => handleApproveVacation(vacations.map(v => v.id))}
-                          className="flex-1 py-1.5 rounded text-xs font-600 text-white"
-                          style={{ background: 'var(--success)' }}
-                        >
-                          Approve
-                        </button>
-                        <button
-                          onClick={() => handleRejectVacation(vacations.map(v => v.id))}
-                          className="flex-1 py-1.5 rounded text-xs font-600"
-                          style={{ background: 'white', color: 'var(--error)', border: '1px solid var(--error)' }}
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Upcoming reminders */}
+            {/* Upcoming equipment & reminders */}
             <div 
               className="p-4 rounded-xl"
               style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
             >
               <h3 className="font-600 mb-3" style={{ color: 'var(--text-primary)' }}>
-                Upcoming reminders
+                Equipment & Reminders
               </h3>
-              {events.filter(e => e.type === 'reminder').slice(0, 3).map(reminder => (
+              {events
+                .filter(e => e.type === 'equipment' || e.type === 'reminder')
+                .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+                .slice(0, 5)
+                .map(item => {
+                  const colors = getEventColor(item.type, item.status, item.subType);
+                  return (
                 <div 
-                  key={reminder.id}
-                  className="flex items-center gap-3 p-3 rounded-lg mb-2"
-                  style={{ background: 'var(--orange-50)' }}
-                >
-                  <div 
-                    className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                    style={{ background: 'var(--orange-100)' }}
+                    key={item.id}
+                    className="flex items-center gap-3 p-3 rounded-lg mb-2"
+                    style={{ background: colors.bg }}
                   >
-                    <svg className="w-4 h-4" style={{ color: 'var(--orange-600)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
+                    <div 
+                      className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
+                      style={{ background: colors.color + '20' }}
+                    >
+                      {item.type === 'equipment' ? (
+                        item.subType === 'vehicle_inspection' ? (
+                          <svg className="w-4 h-4" style={{ color: colors.color }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                          </svg>
+                        ) : item.subType === 'equipment_certification' ? (
+                          <svg className="w-4 h-4" style={{ color: colors.color }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                          </svg>
+                        ) : (
+                          <svg className="w-4 h-4" style={{ color: colors.color }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        )
+                      ) : (
+                        <svg className="w-4 h-4" style={{ color: colors.color }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-600 truncate" style={{ color: 'var(--text-primary)' }}>
+                        {item.title}
+                      </p>
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        {new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        {item.subType && (
+                          <span> • {item.subType.replace('_', ' ')}</span>
+                        )}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-600" style={{ color: 'var(--text-primary)' }}>
-                      {reminder.title}
-                    </p>
-                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                      {new Date(reminder.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
             </div>
 
             {/* Legend */}
@@ -432,11 +388,23 @@ export default function CalendarPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 rounded" style={{ background: 'var(--warning-light)' }} />
-                  <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Vacation (pending)</span>
+                  <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Vacation</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 rounded" style={{ background: 'var(--success-light)' }} />
                   <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Vacation (approved)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded" style={{ background: '#dbeafe' }} />
+                  <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Vehicle inspection</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded" style={{ background: '#fce7f3' }} />
+                  <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Equipment certification</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded" style={{ background: '#e0e7ff' }} />
+                  <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Maintenance</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-4 h-4 rounded" style={{ background: 'var(--orange-100)' }} />

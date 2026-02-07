@@ -20,6 +20,7 @@ export default function SupportPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [ticketNumber, setTicketNumber] = useState('');
+  const [jobNumber, setJobNumber] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,11 +71,16 @@ export default function SupportPage() {
     // Generate mock ticket number
     const ticketNum = `HD-2026-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
     setTicketNumber(ticketNum);
+    
+    // Auto-generate job number (QWAQ format like Bruce mentioned)
+    const jobNum = `QWAQ-${String(Date.now()).slice(-6)}`;
+    setJobNumber(jobNum);
+    
     setSubmitting(false);
     setSubmitted(true);
     
     toast.success('Support ticket submitted', {
-      description: `Ticket ${ticketNum} has been created. Check your email for confirmation.`,
+      description: `Ticket ${ticketNum} has been created with job ${jobNum}. Check your email for confirmation.`,
     });
   };
 
@@ -96,23 +102,113 @@ export default function SupportPage() {
           >
             Request submitted
           </h1>
-          <p className="text-lg mb-2" style={{ color: 'var(--text-secondary)' }}>
-            Your ticket number is:
-          </p>
-          <p 
-            className="font-display text-2xl font-700 mb-6 px-6 py-3 rounded-xl inline-block"
-            style={{ background: 'var(--navy-100)', color: 'var(--navy-700)' }}
+          
+          {/* Ticket and Job Numbers */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+            <div className="text-center">
+              <p className="text-sm mb-1" style={{ color: 'var(--text-muted)' }}>Ticket Number</p>
+              <p 
+                className="font-display text-xl font-700 px-5 py-2 rounded-xl"
+                style={{ background: 'var(--navy-100)', color: 'var(--navy-700)' }}
+              >
+                {ticketNumber}
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="text-sm mb-1" style={{ color: 'var(--text-muted)' }}>Job Number</p>
+              <p 
+                className="font-display text-xl font-700 px-5 py-2 rounded-xl"
+                style={{ background: 'var(--orange-100)', color: 'var(--orange-700)' }}
+              >
+                {jobNumber}
+              </p>
+            </div>
+          </div>
+
+          {/* Auto-created job badge */}
+          <div 
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6"
+            style={{ background: 'var(--success-light)', color: 'var(--success)' }}
           >
-            {ticketNumber}
-          </p>
-          <p className="mb-8" style={{ color: 'var(--text-muted)' }}>
-            We've sent a confirmation email to <strong>{formData.email}</strong>. Our team will review your request and get back to you within one business day.
-          </p>
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span className="text-sm font-600">Service job automatically created</span>
+          </div>
+
+          {/* Email confirmation sent */}
+          <div 
+            className="p-4 rounded-xl mb-8 text-left"
+            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
+          >
+            <div className="flex items-start gap-3">
+              <div 
+                className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                style={{ background: 'var(--navy-100)' }}
+              >
+                <svg className="w-5 h-5" style={{ color: 'var(--navy-600)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <p className="font-600 mb-1" style={{ color: 'var(--text-primary)' }}>Confirmation email sent</p>
+                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  We've sent a confirmation to <strong>{formData.email}</strong> with your ticket and job numbers.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* What happens next */}
+          <div 
+            className="p-5 rounded-xl mb-8 text-left"
+            style={{ background: 'var(--neutral-50)', border: '1px solid var(--border-subtle)' }}
+          >
+            <p className="font-600 mb-3" style={{ color: 'var(--text-primary)' }}>What happens next:</p>
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <div 
+                  className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-700 text-white"
+                  style={{ background: 'var(--orange-500)' }}
+                >
+                  1
+                </div>
+                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  Our office manager is notified and will review your request
+                </p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div 
+                  className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-700 text-white"
+                  style={{ background: 'var(--orange-500)' }}
+                >
+                  2
+                </div>
+                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  A technician will be assigned to your service job
+                </p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div 
+                  className="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 text-xs font-700 text-white"
+                  style={{ background: 'var(--orange-500)' }}
+                >
+                  3
+                </div>
+                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  You'll receive an email when the technician is scheduled
+                </p>
+              </div>
+            </div>
+          </div>
+
           <button
             onClick={() => {
               setSubmitted(false);
               setFormData({ email: '', subject: '', description: '', urgency: 'normal' });
               setAttachments([]);
+              setJobNumber('');
+              setTicketNumber('');
             }}
             className="px-6 py-3 rounded-lg font-600 transition-colors"
             style={{ 

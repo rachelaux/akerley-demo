@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobName, getJobNumber, TimeEntry, Expense, TMTicket, mockMaterials } from '@/lib/mockData';
+import { mockTimeEntries, mockExpenses, mockTMTickets, getEmployeeName, getJobName, getJobNumber, TimeEntry, Expense, TMTicket, mockMaterials, mockEmployees } from '@/lib/mockData';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { useDemoContext } from '@/components/DemoProvider';
+import DashboardHeader from '@/components/DashboardHeader';
 
 // Helper to find part number for a material description
 const findPartNumber = (description: string): string | null => {
@@ -14,7 +15,30 @@ const findPartNumber = (description: string): string | null => {
   return material?.partNumber || null;
 };
 
-type ApprovalType = 'all' | 'time' | 'expenses' | 'tm-tickets';
+type ApprovalType = 'all' | 'time' | 'expenses' | 'tm-tickets' | 'vacation';
+
+interface VacationRequest {
+  id: string;
+  employeeId: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  status: 'pending' | 'approved' | 'rejected';
+  submittedAt: string;
+}
+
+// Mock vacation requests
+const initialVacationRequests: VacationRequest[] = [
+  {
+    id: 'vr1',
+    employeeId: 'e4', // John Smith
+    startDate: '2026-02-03',
+    endDate: '2026-02-04',
+    days: 2,
+    status: 'pending',
+    submittedAt: '2026-01-28T10:00:00Z',
+  },
+];
 
 interface RequestChangesModal {
   id: string;
@@ -31,9 +55,23 @@ interface RejectConfirmModal {
 interface EditingItem {
   id: string;
   type: 'time' | 'expense' | 'tm';
+  // Time entry fields
   hours?: string;
+  date?: string;
+  // Expense fields
+  amount?: string;
+  category?: string;
   description?: string;
+  // T&M fields
+  laborHours?: string;
   notes?: string;
+}
+
+interface EditHistory {
+  id: string;
+  editedBy: string;
+  editedAt: string;
+  changes: string[];
 }
 
 export default function Approvals() {
@@ -51,9 +89,12 @@ export default function Approvals() {
   
   // Inline editing state
   const [editingItem, setEditingItem] = useState<EditingItem | null>(null);
-  const [editedExpenses, setEditedExpenses] = useState<Map<string, { description: string }>>(new Map());
-  const [editedTMTickets, setEditedTMTickets] = useState<Map<string, { notes: string }>>(new Map());
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editedExpenses, setEditedExpenses] = useState<Map<string, { description: string; amount?: number; category?: string }>>(new Map());
+  const [editedTMTickets, setEditedTMTickets] = useState<Map<string, { notes: string; laborHours?: number }>>(new Map());
+  const [editedTimeEntries, setEditedTimeEntries] = useState<Map<string, { hours: number; date?: string }>>(new Map());
   const [polishing, setPolishing] = useState<string | null>(null);
+  const [editHistory, setEditHistory] = useState<Map<string, EditHistory>>(new Map());
   
   const toggleMaterialsExpand = (ticketId: string) => {
     const newSet = new Set(expandedMaterials);
@@ -63,6 +104,133 @@ export default function Approvals() {
       newSet.add(ticketId);
     }
     setExpandedMaterials(newSet);
+  };
+
+  // Open edit modal for different entry types
+  const openEditModal = (type: 'time' | 'expense' | 'tm', id: string) => {
+    setOpenMenuId(null);
+    
+    if (type === 'time') {
+      const entry = mockTimeEntries.find(t => t.id === id);
+      const edited = editedTimeEntries.get(id);
+      if (entry) {
+        setEditingItem({
+          id,
+          type: 'time',
+          hours: (edited?.hours ?? entry.hours).toString(),
+          date: edited?.date ?? entry.date,
+        });
+      }
+    } else if (type === 'expense') {
+      const expense = mockExpenses.find(e => e.id === id);
+      const edited = editedExpenses.get(id);
+      if (expense) {
+        setEditingItem({
+          id,
+          type: 'expense',
+          amount: (edited?.amount ?? expense.amount).toString(),
+          category: edited?.category ?? expense.category,
+          description: edited?.description ?? expense.description,
+        });
+      }
+    } else if (type === 'tm') {
+      const ticket = mockTMTickets.find(t => t.id === id);
+      const edited = editedTMTickets.get(id);
+      if (ticket) {
+        setEditingItem({
+          id,
+          type: 'tm',
+          laborHours: (edited?.laborHours ?? ticket.laborHours).toString(),
+          notes: edited?.notes ?? ticket.notes,
+        });
+      }
+    }
+    
+    setShowEditModal(true);
+  };
+
+  // Save edits
+  const handleSaveEdit = () => {
+    if (!editingItem) return;
+    
+    const changes: string[] = [];
+    
+    if (editingItem.type === 'time') {
+      const originalEntry = mockTimeEntries.find(t => t.id === editingItem.id);
+      const newHours = parseFloat(editingItem.hours || '0');
+      if (originalEntry && newHours !== originalEntry.hours) {
+        changes.push(`Hours: ${originalEntry.hours} → ${newHours}`);
+      }
+      if (editingItem.date && originalEntry && editingItem.date !== originalEntry.date) {
+        changes.push(`Date updated`);
+      }
+      setEditedTimeEntries(new Map(editedTimeEntries).set(editingItem.id, {
+        hours: newHours,
+        date: editingItem.date,
+      }));
+    } else if (editingItem.type === 'expense') {
+      const originalExpense = mockExpenses.find(e => e.id === editingItem.id);
+      const newAmount = parseFloat(editingItem.amount || '0');
+      if (originalExpense && editingItem.description !== originalExpense.description) {
+        changes.push(`Description updated`);
+      }
+      if (originalExpense && newAmount !== originalExpense.amount) {
+        changes.push(`Amount: $${originalExpense.amount} → $${newAmount}`);
+      }
+      setEditedExpenses(new Map(editedExpenses).set(editingItem.id, {
+        description: editingItem.description || '',
+        amount: newAmount,
+        category: editingItem.category,
+      }));
+    } else if (editingItem.type === 'tm') {
+      const originalTicket = mockTMTickets.find(t => t.id === editingItem.id);
+      const newHours = parseFloat(editingItem.laborHours || '0');
+      if (originalTicket && editingItem.notes !== originalTicket.notes) {
+        changes.push(`Notes updated`);
+      }
+      if (originalTicket && newHours !== originalTicket.laborHours) {
+        changes.push(`Labor hours: ${originalTicket.laborHours} → ${newHours}`);
+      }
+      setEditedTMTickets(new Map(editedTMTickets).set(editingItem.id, {
+        notes: editingItem.notes || '',
+        laborHours: newHours,
+      }));
+    }
+    
+    // Record edit history
+    if (changes.length > 0) {
+      setEditHistory(new Map(editHistory).set(`${editingItem.type}-${editingItem.id}`, {
+        id: editingItem.id,
+        editedBy: 'Rich Frampton',
+        editedAt: new Date().toISOString(),
+        changes,
+      }));
+    }
+    
+    setShowEditModal(false);
+    setEditingItem(null);
+    toast.success('Entry updated', { description: 'Changes saved. You can now approve this entry.' });
+  };
+
+  // Get edited values with fallback to original
+  const getTimeEntryHours = (entry: TimeEntry) => {
+    return editedTimeEntries.get(entry.id)?.hours ?? entry.hours;
+  };
+
+  const getTimeEntryDate = (entry: TimeEntry) => {
+    return editedTimeEntries.get(entry.id)?.date ?? entry.date;
+  };
+
+  const getExpenseAmount = (expense: Expense) => {
+    return editedExpenses.get(expense.id)?.amount ?? expense.amount;
+  };
+
+  const getExpenseCategory = (expense: Expense) => {
+    return editedExpenses.get(expense.id)?.category ?? expense.category;
+  };
+
+  const getTMLaborHours = (ticket: TMTicket) => {
+    return editedTMTickets.get(ticket.id)?.laborHours ?? ticket.laborHours;
   };
 
   // AI Polish function - mock grammar cleanup
@@ -107,8 +275,28 @@ export default function Approvals() {
   const pendingTimeEntries = mockTimeEntries.filter(t => !t.approved);
   const pendingExpenses = mockExpenses.filter(e => !e.approved);
   const pendingTMTickets = mockTMTickets.filter(t => !t.approved);
+  
+  // Vacation requests state
+  const [vacationRequests, setVacationRequests] = useState<VacationRequest[]>(initialVacationRequests);
+  const pendingVacations = vacationRequests.filter(v => v.status === 'pending');
 
-  const totalPending = pendingTimeEntries.length + pendingExpenses.length + pendingTMTickets.length;
+  const totalPending = pendingTimeEntries.length + pendingExpenses.length + pendingTMTickets.length + pendingVacations.length;
+  
+  const handleApproveVacation = (id: string) => {
+    setVacationRequests(prev => prev.map(v => 
+      v.id === id ? { ...v, status: 'approved' as const } : v
+    ));
+    setApprovedItems(new Set(approvedItems).add(`vacation-${id}`));
+    toast.success('Vacation approved', { description: 'Employee has been notified.' });
+  };
+  
+  const handleRejectVacation = (id: string) => {
+    setVacationRequests(prev => prev.map(v => 
+      v.id === id ? { ...v, status: 'rejected' as const } : v
+    ));
+    setApprovedItems(new Set(approvedItems).add(`rejected-vacation-${id}`));
+    toast.error('Vacation rejected', { description: 'Employee has been notified.' });
+  };
 
   const handleApprove = (id: string, type: string) => {
     setApprovedItems(new Set(approvedItems).add(`${type}-${id}`));
@@ -144,26 +332,7 @@ export default function Approvals() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--surface-base)' }}>
-      {/* Header */}
-      <header 
-        className="sticky top-0 z-40 px-8 py-4"
-        style={{ background: 'var(--surface-raised)', borderBottom: '1px solid var(--border-subtle)' }}
-      >
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <Link href="/dashboard">
-            <img src="/akerley-logo.png" alt="Akerley Technologies" className="h-14" />
-          </Link>
-          <nav className="flex items-center gap-6">
-            <Link
-              href="/dashboard/settings/integrations"
-              className="text-sm font-500 transition-colors"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              Integrations
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <DashboardHeader />
 
       <div className="max-w-7xl mx-auto py-8 px-6">
         {/* Page header */}
@@ -191,82 +360,6 @@ export default function Approvals() {
           </Link>
         </div>
 
-        {/* Navigation tabs */}
-        <nav 
-          className="flex gap-8 mb-8 pb-3"
-          style={{ borderBottom: '1px solid var(--border-subtle)' }}
-        >
-          <Link
-            href="/dashboard"
-            className="text-sm font-500 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Overview
-          </Link>
-          <Link
-            href="/dashboard/approvals"
-            className="text-sm font-600 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--orange-500)', borderBottom: '2px solid var(--orange-500)' }}
-          >
-            Approvals
-          </Link>
-          <Link
-            href="/dashboard/time-tracking"
-            className="text-sm font-500 pb-3 -mb-3 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Labor
-          </Link>
-        </nav>
-
-        {/* Summary cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div 
-            className="p-6 rounded-xl"
-            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
-          >
-            <p className="text-sm font-500 mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Total pending
-            </p>
-            <p className="font-display text-3xl font-700" style={{ color: 'var(--orange-500)' }}>
-              {totalPending}
-            </p>
-          </div>
-          <div 
-            className="p-6 rounded-xl"
-            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
-          >
-            <p className="text-sm font-500 mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Time entries
-            </p>
-            <p className="font-display text-3xl font-700" style={{ color: 'var(--text-primary)' }}>
-              {pendingTimeEntries.length}
-            </p>
-          </div>
-          <div 
-            className="p-6 rounded-xl"
-            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
-          >
-            <p className="text-sm font-500 mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Expenses
-            </p>
-            <p className="font-display text-3xl font-700" style={{ color: 'var(--text-primary)' }}>
-              {pendingExpenses.length}
-            </p>
-          </div>
-          <div 
-            className="p-6 rounded-xl"
-            style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
-          >
-            <p className="text-sm font-500 mb-1" style={{ color: 'var(--text-secondary)' }}>
-              T&M tickets
-            </p>
-            <p className="font-display text-3xl font-700" style={{ color: 'var(--text-primary)' }}>
-              {pendingTMTickets.length}
-            </p>
-          </div>
-        </div>
-
         {/* Filter tabs */}
         <div 
           className="rounded-xl p-6 mb-6"
@@ -278,6 +371,7 @@ export default function Approvals() {
               { key: 'time', label: 'Time', count: pendingTimeEntries.length },
               { key: 'expenses', label: 'Expenses', count: pendingExpenses.length },
               { key: 'tm-tickets', label: 'T&M', count: pendingTMTickets.length },
+              { key: 'vacation', label: 'Vacation', count: pendingVacations.length },
             ].map(tab => (
               <button
                 key={tab.key}
@@ -318,6 +412,18 @@ export default function Approvals() {
                       >
                         Time entry
                       </span>
+                      {editHistory.has(`time-${entry.id}`) && (
+                        <span 
+                          className="px-3 py-1 text-xs font-600 rounded-full flex items-center gap-1"
+                          style={{ background: 'var(--orange-100)', color: 'var(--orange-700)' }}
+                          title={`Edited by ${editHistory.get(`time-${entry.id}`)?.editedBy}`}
+                        >
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                          Edited
+                        </span>
+                      )}
                       {approved && (
                         <span 
                           className="px-3 py-1 text-xs font-600 rounded-full"
@@ -336,13 +442,24 @@ export default function Approvals() {
                       )}
                     </div>
                     <h3 className="font-display text-lg font-600 mb-1" style={{ color: 'var(--text-primary)' }}>
-                      {getEmployeeName(entry.employeeId)} - {entry.hours} hours
+                      {getEmployeeName(entry.employeeId)} - {getTimeEntryHours(entry)} hours
                     </h3>
-                    <p className="mb-2" style={{ color: 'var(--text-secondary)' }}>
-                      {getJobNumber(entry.jobId)} - {getJobName(entry.jobId)}
+                    <p className="mb-2 flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
+                      <span 
+                        className="px-2 py-0.5 rounded-md text-xs font-700 font-mono tracking-wide"
+                        style={{ background: 'var(--navy-100)', color: 'var(--navy-700)', border: '1px solid var(--navy-200)' }}
+                      >
+                        {getJobNumber(entry.jobId)}
+                      </span>
+                      <span>{getJobName(entry.jobId)}</span>
                     </p>
                     <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                      Date: {new Date(entry.date).toLocaleDateString()} • Submitted by {getEmployeeName(entry.submittedBy)}
+                      Date: {new Date(getTimeEntryDate(entry)).toLocaleDateString()} • Submitted by {getEmployeeName(entry.submittedBy)}
+                      {editHistory.has(`time-${entry.id}`) && (
+                        <span style={{ color: 'var(--orange-600)' }}>
+                          {' '}• Edited by {editHistory.get(`time-${entry.id}`)?.editedBy}
+                        </span>
+                      )}
                     </p>
                   </div>
                   <div className="flex gap-3 items-start">
@@ -375,6 +492,16 @@ export default function Approvals() {
                                 className="absolute right-0 mt-2 w-48 rounded-xl z-20"
                                 style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
                               >
+                                <button
+                                  onClick={() => openEditModal('time', entry.id)}
+                                  className="w-full px-4 py-3 text-left text-sm font-500 transition-colors flex items-center gap-2"
+                                  style={{ color: 'var(--navy-600)', borderBottom: '1px solid var(--border-subtle)' }}
+                                >
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                  </svg>
+                                  Edit entry
+                                </button>
                                 <button
                                   onClick={() => {
                                     setRequestChangesModal({ id: entry.id, type: 'time', show: true });
@@ -432,8 +559,20 @@ export default function Approvals() {
                         className="px-3 py-1 text-xs font-600 rounded-full"
                         style={{ background: 'var(--neutral-200)', color: 'var(--neutral-700)' }}
                       >
-                        {expense.category}
+                        {getExpenseCategory(expense)}
                       </span>
+                      {editHistory.has(`expense-${expense.id}`) && (
+                        <span 
+                          className="px-3 py-1 text-xs font-600 rounded-full flex items-center gap-1"
+                          style={{ background: 'var(--orange-100)', color: 'var(--orange-700)' }}
+                          title={`Edited by ${editHistory.get(`expense-${expense.id}`)?.editedBy}`}
+                        >
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                          Edited
+                        </span>
+                      )}
                       {approved && (
                         <span 
                           className="px-3 py-1 text-xs font-600 rounded-full"
@@ -453,7 +592,7 @@ export default function Approvals() {
                     </div>
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-display text-lg font-600" style={{ color: 'var(--text-primary)' }}>
-                        ${expense.amount.toFixed(2)} - {getExpenseDescription(expense)}
+                        ${getExpenseAmount(expense).toFixed(2)} - {getExpenseDescription(expense)}
                       </h3>
                       {!approved && !rejected && (
                         <button
@@ -474,11 +613,22 @@ export default function Approvals() {
                         </button>
                       )}
                     </div>
-                    <p className="mb-2" style={{ color: 'var(--text-secondary)' }}>
-                      {getJobNumber(expense.jobId)} - {getJobName(expense.jobId)}
+                    <p className="mb-2 flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
+                      <span 
+                        className="px-2 py-0.5 rounded-md text-xs font-700 font-mono tracking-wide"
+                        style={{ background: 'var(--navy-100)', color: 'var(--navy-700)', border: '1px solid var(--navy-200)' }}
+                      >
+                        {getJobNumber(expense.jobId)}
+                      </span>
+                      <span>{getJobName(expense.jobId)}</span>
                     </p>
                     <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                       {getEmployeeName(expense.employeeId)} • {new Date(expense.date).toLocaleDateString()}
+                      {editHistory.has(`expense-${expense.id}`) && (
+                        <span style={{ color: 'var(--orange-600)' }}>
+                          {' '}• Edited by {editHistory.get(`expense-${expense.id}`)?.editedBy}
+                        </span>
+                      )}
                     </p>
                   </div>
                   <div className="flex gap-3 items-start">
@@ -511,6 +661,16 @@ export default function Approvals() {
                                 className="absolute right-0 mt-2 w-48 rounded-xl z-20"
                                 style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
                               >
+                                <button
+                                  onClick={() => openEditModal('expense', expense.id)}
+                                  className="w-full px-4 py-3 text-left text-sm font-500 transition-colors flex items-center gap-2"
+                                  style={{ color: 'var(--navy-600)', borderBottom: '1px solid var(--border-subtle)' }}
+                                >
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                  </svg>
+                                  Edit entry
+                                </button>
                                 <button
                                   onClick={() => {
                                     setRequestChangesModal({ id: expense.id, type: 'expense', show: true });
@@ -565,6 +725,18 @@ export default function Approvals() {
                       >
                         T&M ticket
                       </span>
+                      {editHistory.has(`tm-${ticket.id}`) && (
+                        <span 
+                          className="px-3 py-1 text-xs font-600 rounded-full flex items-center gap-1"
+                          style={{ background: 'var(--orange-100)', color: 'var(--orange-700)' }}
+                          title={`Edited by ${editHistory.get(`tm-${ticket.id}`)?.editedBy}`}
+                        >
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                          Edited
+                        </span>
+                      )}
                       {approved && (
                         <span 
                           className="px-3 py-1 text-xs font-600 rounded-full"
@@ -582,8 +754,14 @@ export default function Approvals() {
                         </span>
                       )}
                     </div>
-                    <h3 className="font-display text-lg font-600 mb-1" style={{ color: 'var(--text-primary)' }}>
-                      {getJobNumber(ticket.jobId)} - {getJobName(ticket.jobId)}
+                    <h3 className="font-display text-lg font-600 mb-1 flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                      <span 
+                        className="px-2 py-0.5 rounded-md text-sm font-700 font-mono tracking-wide"
+                        style={{ background: 'var(--navy-100)', color: 'var(--navy-700)', border: '1px solid var(--navy-200)' }}
+                      >
+                        {getJobNumber(ticket.jobId)}
+                      </span>
+                      <span>{getJobName(ticket.jobId)}</span>
                     </h3>
                     <div className="flex items-center gap-2 mb-3">
                       <p style={{ color: 'var(--text-secondary)' }}>{getTMNotes(ticket)}</p>
@@ -609,7 +787,7 @@ export default function Approvals() {
                     <div className="grid grid-cols-2 gap-4 mb-3">
                       <div>
                         <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Labor hours</p>
-                        <p className="font-600" style={{ color: 'var(--text-primary)' }}>{ticket.laborHours} hrs</p>
+                        <p className="font-600" style={{ color: 'var(--text-primary)' }}>{getTMLaborHours(ticket)} hrs</p>
                       </div>
                       <div>
                         <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Material cost</p>
@@ -679,6 +857,11 @@ export default function Approvals() {
                     <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
                       {new Date(ticket.date).toLocaleDateString()} • Submitted by {getEmployeeName(ticket.submittedBy)}
                       {ticket.signedBy && ` • Signed by: ${ticket.signedBy}`}
+                      {editHistory.has(`tm-${ticket.id}`) && (
+                        <span style={{ color: 'var(--orange-600)' }}>
+                          {' '}• Edited by {editHistory.get(`tm-${ticket.id}`)?.editedBy}
+                        </span>
+                      )}
                     </p>
                   </div>
                   <div className="flex gap-3 items-start">
@@ -712,6 +895,16 @@ export default function Approvals() {
                                 style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
                               >
                                 <button
+                                  onClick={() => openEditModal('tm', ticket.id)}
+                                  className="w-full px-4 py-3 text-left text-sm font-500 transition-colors flex items-center gap-2"
+                                  style={{ color: 'var(--navy-600)', borderBottom: '1px solid var(--border-subtle)' }}
+                                >
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                  </svg>
+                                  Edit entry
+                                </button>
+                                <button
                                   onClick={() => {
                                     setRequestChangesModal({ id: ticket.id, type: 'tm', show: true });
                                     setOpenMenuId(null);
@@ -743,11 +936,86 @@ export default function Approvals() {
             );
           })}
 
+          {/* Vacation requests */}
+          {(filter === 'all' || filter === 'vacation') && pendingVacations.map(vacation => {
+            const approved = isApproved(vacation.id, 'vacation');
+            const rejected = isRejected(vacation.id, 'vacation');
+            const employee = mockEmployees.find(e => e.id === vacation.employeeId);
+
+            return (
+              <div
+                key={vacation.id}
+                className="rounded-xl p-6 transition-all"
+                style={{
+                  background: approved ? 'var(--success-light)' : rejected ? 'var(--error-light)' : 'var(--surface-raised)',
+                  border: `1px solid ${approved ? 'var(--success)' : rejected ? 'var(--error)' : 'var(--border-subtle)'}`,
+                  opacity: approved || rejected ? 0.7 : 1
+                }}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span 
+                        className="px-2 py-1 text-xs font-600 rounded-md"
+                        style={{ background: 'var(--warning-light)', color: 'var(--warning-dark)' }}
+                      >
+                        Vacation
+                      </span>
+                      {approved && (
+                        <span className="px-2 py-1 text-xs font-600 rounded-md" style={{ background: 'var(--success)', color: 'white' }}>
+                          Approved
+                        </span>
+                      )}
+                      {rejected && (
+                        <span className="px-2 py-1 text-xs font-600 rounded-md" style={{ background: 'var(--error)', color: 'white' }}>
+                          Rejected
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-display text-lg font-600 mb-1" style={{ color: 'var(--text-primary)' }}>
+                      {employee?.name || 'Unknown Employee'}
+                    </h3>
+                    <p className="mb-2" style={{ color: 'var(--text-secondary)' }}>
+                      {vacation.startDate} - {vacation.endDate} ({vacation.days} day{vacation.days !== 1 ? 's' : ''})
+                    </p>
+                    <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                      Submitted {new Date(vacation.submittedAt).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex gap-3 items-start">
+                    {!approved && !rejected && (
+                      <>
+                        <button
+                          onClick={() => handleApproveVacation(vacation.id)}
+                          className="px-4 py-2 rounded-lg font-600 text-sm text-white flex items-center gap-2 transition-colors"
+                          style={{ background: 'var(--success)' }}
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                          </svg>
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => handleRejectVacation(vacation.id)}
+                          className="px-4 py-2 rounded-lg font-600 text-sm transition-colors"
+                          style={{ background: 'white', color: 'var(--error)', border: '1px solid var(--error)' }}
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
           {/* Empty state */}
           {((filter === 'all' && totalPending === 0) ||
             (filter === 'time' && pendingTimeEntries.length === 0) ||
             (filter === 'expenses' && pendingExpenses.length === 0) ||
-            (filter === 'tm-tickets' && pendingTMTickets.length === 0)) && (
+            (filter === 'tm-tickets' && pendingTMTickets.length === 0) ||
+            (filter === 'vacation' && pendingVacations.length === 0)) && (
             <div 
               className="rounded-xl p-16 text-center"
               style={{ background: 'var(--surface-raised)', border: '1px solid var(--border-subtle)' }}
@@ -875,6 +1143,235 @@ export default function Approvals() {
                 style={{ background: 'var(--error)' }}
               >
                 Confirm rejection
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit entry modal */}
+      {showEditModal && editingItem && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'oklch(15% 0.03 250 / 0.85)', backdropFilter: 'blur(4px)' }}
+        >
+          <div 
+            className="rounded-xl max-w-lg w-full p-6"
+            style={{ background: 'var(--surface-raised)' }}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div 
+                className="w-10 h-10 rounded-lg flex items-center justify-center"
+                style={{ background: 'var(--navy-100)' }}
+              >
+                <svg className="w-5 h-5" style={{ color: 'var(--navy-600)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="font-display text-xl font-600" style={{ color: 'var(--text-primary)' }}>
+                  Edit {editingItem.type === 'time' ? 'time entry' : editingItem.type === 'expense' ? 'expense' : 'T&M ticket'}
+                </h3>
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  Make corrections before approving
+                </p>
+              </div>
+            </div>
+
+            {/* Time entry edit form */}
+            {editingItem.type === 'time' && (
+              <div className="space-y-4 mb-6">
+                <div>
+                  <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    Hours worked
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={editingItem.hours || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, hours: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg"
+                    style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    Date
+                  </label>
+                  <input
+                    type="date"
+                    value={editingItem.date || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, date: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg"
+                    style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Expense edit form */}
+            {editingItem.type === 'expense' && (
+              <div className="space-y-4 mb-6">
+                <div>
+                  <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    Amount ($)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={editingItem.amount || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, amount: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg"
+                    style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    Category
+                  </label>
+                  <select
+                    value={editingItem.category || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, category: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg"
+                    style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                  >
+                    <option value="Materials">Materials</option>
+                    <option value="Fuel">Fuel</option>
+                    <option value="Hotel/Lodging">Hotel/Lodging</option>
+                    <option value="Meals">Meals</option>
+                    <option value="Tools">Tools</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    Description
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={editingItem.description || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
+                      className="w-full px-4 py-3 pr-20 rounded-lg"
+                      style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                    />
+                    <button
+                      onClick={() => {
+                        if (editingItem.description) {
+                          let polished = editingItem.description
+                            .replace(/\bcable\b/gi, 'cable')
+                            .replace(/\bcat6\b/gi, 'Cat 6')
+                            .replace(/\bcat 6a\b/gi, 'Cat 6A')
+                            .replace(/\brj45\b/gi, 'RJ45')
+                            .replace(/\bw\//gi, 'with ')
+                            .replace(/^./, (c) => c.toUpperCase());
+                          if (!polished.endsWith('.') && !polished.endsWith('!') && !polished.endsWith('?')) {
+                            polished += '.';
+                          }
+                          setEditingItem({ ...editingItem, description: polished });
+                          toast.success('Description polished');
+                        }
+                      }}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded text-xs font-500 flex items-center gap-1"
+                      style={{ background: 'var(--navy-100)', color: 'var(--navy-600)' }}
+                    >
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                      </svg>
+                      Polish
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* T&M edit form */}
+            {editingItem.type === 'tm' && (
+              <div className="space-y-4 mb-6">
+                <div>
+                  <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    Labor hours
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={editingItem.laborHours || ''}
+                    onChange={(e) => setEditingItem({ ...editingItem, laborHours: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg"
+                    style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-500 mb-2" style={{ color: 'var(--text-secondary)' }}>
+                    Notes / Description
+                  </label>
+                  <div className="relative">
+                    <textarea
+                      value={editingItem.notes || ''}
+                      onChange={(e) => setEditingItem({ ...editingItem, notes: e.target.value })}
+                      rows={3}
+                      className="w-full px-4 py-3 pr-20 rounded-lg resize-none"
+                      style={{ background: 'var(--neutral-100)', border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}
+                    />
+                    <button
+                      onClick={() => {
+                        if (editingItem.notes) {
+                          let polished = editingItem.notes
+                            .replace(/\bcable\b/gi, 'cable')
+                            .replace(/\bcat6\b/gi, 'Cat 6')
+                            .replace(/\bcat 6a\b/gi, 'Cat 6A')
+                            .replace(/\brj45\b/gi, 'RJ45')
+                            .replace(/\bw\//gi, 'with ')
+                            .replace(/^./, (c) => c.toUpperCase());
+                          if (!polished.endsWith('.') && !polished.endsWith('!') && !polished.endsWith('?')) {
+                            polished += '.';
+                          }
+                          setEditingItem({ ...editingItem, notes: polished });
+                          toast.success('Notes polished');
+                        }
+                      }}
+                      className="absolute right-2 top-2 px-2 py-1 rounded text-xs font-500 flex items-center gap-1"
+                      style={{ background: 'var(--navy-100)', color: 'var(--navy-600)' }}
+                    >
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                      </svg>
+                      Polish
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div 
+              className="p-3 rounded-lg mb-6 flex items-start gap-2"
+              style={{ background: 'var(--navy-50)' }}
+            >
+              <svg className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--navy-500)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <p className="text-sm" style={{ color: 'var(--navy-700)' }}>
+                Your edits will be logged and visible to the team. The submitter will be notified of the changes.
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setShowEditModal(false);
+                  setEditingItem(null);
+                }}
+                className="flex-1 px-4 py-3 rounded-lg font-600 transition-colors"
+                style={{ background: 'var(--neutral-200)', color: 'var(--text-primary)' }}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSaveEdit}
+                className="flex-1 px-4 py-3 rounded-lg font-600 text-white transition-colors"
+                style={{ background: 'var(--navy-600)' }}
+              >
+                Save changes
               </button>
             </div>
           </div>

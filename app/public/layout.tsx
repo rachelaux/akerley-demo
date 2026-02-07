@@ -33,9 +33,9 @@ export default function PublicLayout({
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Link href="/public" className="flex items-center gap-3">
             <img 
-              src="/akerley-logo.png" 
-              alt="Akerley Technologies" 
-              className="h-10"
+src="/akerley-logo.svg" 
+            alt="Akerley Technologies" 
+            className="h-20"
             />
           </Link>
           <nav className="flex items-center gap-8">
@@ -85,9 +85,9 @@ export default function PublicLayout({
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div className="md:col-span-2">
               <img 
-                src="/akerley-logo.png" 
+                src="/akerley-logo.svg" 
                 alt="Akerley Technologies" 
-                className="h-8 mb-4"
+                className="h-16 mb-4"
               />
               <p className="text-sm" style={{ color: 'rgba(255,255,255,0.6)' }}>
                 Low voltage cabling, nurse call systems, paging systems, and structured data networks for healthcare, education, and commercial facilities.

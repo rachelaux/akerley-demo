@@ -106,12 +106,17 @@ export interface Employee {
 
 export type BillingStatus = 
   | 'not_started'
+  // Quoted job statuses
   | 'ready_for_50'
   | 'billed_50'
   | 'paid_50'
   | 'ready_for_final'
   | 'billed_final'
   | 'paid_final'
+  // T&M and Budgetary job statuses
+  | 'ready_to_bill'
+  | 'billed'
+  | 'paid'
   | 'archived';
 
 // Progress stages for visual display
@@ -229,7 +234,13 @@ export const mockEmployees: Employee[] = [
   { id: 'e2', name: 'Lesley Shaw', role: 'office_manager', hourlyRate: 55 },
   { id: 'e3', name: 'Rich Frampton', role: 'project_manager', hourlyRate: 65 },
   { id: 'e4', name: 'John Smith', role: 'field_staff', hourlyRate: 45 },
+  { id: 'e5', name: 'Rob Martinez', role: 'field_staff', hourlyRate: 45 },
+  { id: 'e6', name: 'Mike Chen', role: 'field_staff', hourlyRate: 42 },
+  { id: 'e7', name: 'Dave Wilson', role: 'field_staff', hourlyRate: 42 },
 ];
+
+// Field technicians for help desk assignment
+export const fieldTechs = mockEmployees.filter(e => e.role === 'field_staff');
 
 // Mock jobs - Low voltage, nurse call, paging systems
 export const mockJobs: Job[] = [
@@ -256,7 +267,7 @@ export const mockJobs: Job[] = [
     type: 'T&M',
     jobType: 'tm',
     status: 'active',
-    billingStatus: 'not_started',
+    billingStatus: 'ready_to_bill',
     fieldwireUrl: 'https://app.fieldwire.com/projects/mainstreet-medical',
   },
   {
@@ -282,7 +293,7 @@ export const mockJobs: Job[] = [
     type: 'T&M',
     jobType: 'budgetary',
     status: 'active',
-    billingStatus: 'not_started',
+    billingStatus: 'billed',
     fieldwireUrl: 'https://app.fieldwire.com/projects/valley-forge-senior',
     budgetaryAmount: 8500, // "Do not exceed" amount Bruce quoted
   },
@@ -309,8 +320,57 @@ export const mockJobs: Job[] = [
     type: 'T&M',
     jobType: 'budgetary',
     status: 'active',
-    billingStatus: 'not_started',
+    billingStatus: 'ready_to_bill',
     budgetaryAmount: 2400, // Bruce quoted "$1,200 per dual"
+  },
+  {
+    id: 'j7',
+    name: 'Brandywine Medical Center - Access Control',
+    number: 'QWAQ-853421',
+    client: 'Brandywine Health Partners',
+    budget: 45000,
+    type: 'Fixed Price',
+    jobType: 'quoted',
+    status: 'active',
+    billingStatus: 'paid_50',
+    fieldwireUrl: 'https://app.fieldwire.com/projects/brandywine-medical',
+    quotedAmount: 45000,
+    purchaseOrderNumber: 'PO-BHP-2024-0089',
+  },
+  {
+    id: 'j8',
+    name: 'Coatesville VA - Intercom Repair',
+    number: 'HD-2024-019',
+    client: 'US Dept of Veterans Affairs',
+    budget: 3200,
+    type: 'T&M',
+    jobType: 'tm',
+    status: 'active',
+    billingStatus: 'billed',
+  },
+  {
+    id: 'j9',
+    name: 'Paoli Hospital - Emergency Paging',
+    number: 'HD-2024-015',
+    client: 'Main Line Health',
+    budget: 6800,
+    type: 'T&M',
+    jobType: 'tm',
+    status: 'completed',
+    billingStatus: 'paid',
+  },
+  {
+    id: 'j10',
+    name: 'West Chester University - Classroom AV',
+    number: 'QWAQ-849876',
+    client: 'PASSHE',
+    budget: 92000,
+    type: 'Fixed Price',
+    jobType: 'quoted',
+    status: 'completed',
+    billingStatus: 'paid_final',
+    quotedAmount: 92000,
+    purchaseOrderNumber: 'PO-WCU-2024-0156',
   },
 ];
 
@@ -454,6 +514,13 @@ export const getBillingStatusLabel = (status: BillingStatus): string => {
       return 'Final billed';
     case 'paid_final':
       return 'Paid in full';
+    // T&M and Budgetary statuses
+    case 'ready_to_bill':
+      return 'Ready to bill';
+    case 'billed':
+      return 'Billed';
+    case 'paid':
+      return 'Paid';
     case 'archived':
       return 'Archived';
     default:
@@ -466,10 +533,13 @@ export const getBillingStatusColor = (status: BillingStatus): string => {
     case 'not_started':
       return 'bg-gray-100 text-gray-700';
     case 'ready_for_50':
+    case 'ready_to_bill':
       return 'bg-orange-100 text-orange-800';
     case 'billed_50':
+    case 'billed':
       return 'bg-blue-100 text-blue-800';
     case 'paid_50':
+    case 'paid':
       return 'bg-green-100 text-green-800';
     case 'ready_for_final':
       return 'bg-orange-100 text-orange-800';
@@ -509,6 +579,23 @@ export const calculateJobCosts = (jobId: string) => {
 };
 
 // Help Desk Tickets
+export interface TicketAttachment {
+  id: string;
+  name: string;
+  type: 'image' | 'pdf' | 'document';
+  url: string;
+  size: string;
+}
+
+export interface TicketMessage {
+  id: string;
+  from: 'customer' | 'team';
+  senderName: string;
+  message: string;
+  timestamp: string;
+  attachments?: TicketAttachment[];
+}
+
 export interface HelpDeskTicket {
   id: string;
   ticketNumber: string;
@@ -522,120 +609,340 @@ export interface HelpDeskTicket {
   updatedAt: string;
   assignedTo?: string;
   linkedJobId?: string;
-  correspondence: {
-    id: string;
-    from: 'customer' | 'team';
-    senderName: string;
-    message: string;
-    timestamp: string;
-  }[];
+  autoJobCreated?: boolean; // True if job was auto-created when ticket submitted
+  autoJobNumber?: string; // The auto-generated job number
+  emailConfirmationSent?: boolean; // True if confirmation email was sent
+  attachments?: TicketAttachment[];
+  correspondence: TicketMessage[];
 }
 
 export const mockHelpDeskTickets: HelpDeskTicket[] = [
+  // NEW TICKETS (unassigned, need action)
   {
     id: 'hd1',
-    ticketNumber: 'HD-2026-001',
-    customerEmail: 'smitchell@brandywinehospital.org',
-    customerName: 'Sarah Mitchell',
-    subject: 'Nurse call system not responding in Room 312',
-    description: 'The nurse call button in Room 312 is not lighting up at the nurses station when pressed. This started happening yesterday afternoon. Patient is unable to call for assistance.',
+    ticketNumber: 'HD-2026-007',
+    customerEmail: 'emergencydept@chesterregional.org',
+    customerName: 'Maria Garcia',
+    subject: 'URGENT: Multiple nurse call stations down in ER',
+    description: 'Four nurse call stations in the emergency department are not responding. This is affecting patient care. We need immediate assistance.',
     urgency: 'urgent',
-    status: 'in_progress',
-    createdAt: '2026-01-28T09:15:00Z',
-    updatedAt: '2026-01-28T14:30:00Z',
-    assignedTo: 'e3',
-    linkedJobId: 'j5',
+    status: 'new',
+    createdAt: '2026-01-29T07:45:00Z',
+    updatedAt: '2026-01-29T07:45:00Z',
+    linkedJobId: 'auto-hd1',
+    autoJobCreated: true,
+    autoJobNumber: 'QWAQ-290731',
+    emailConfirmationSent: true,
+    attachments: [
+      { id: 'a1', name: 'er-layout-affected-rooms.pdf', type: 'pdf', url: '#', size: '245 KB' },
+    ],
     correspondence: [
       {
         id: 'c1',
         from: 'customer',
-        senderName: 'Sarah Mitchell',
-        message: 'The nurse call button in Room 312 is not lighting up at the nurses station when pressed. This started happening yesterday afternoon. Patient is unable to call for assistance.',
-        timestamp: '2026-01-28T09:15:00Z',
-      },
-      {
-        id: 'c2',
-        from: 'team',
-        senderName: 'Rich Frampton',
-        message: 'Hi Sarah, thank you for reporting this. We\'ve dispatched a technician to look at the nurse call station. Should be on site within the hour. In the meantime, please use the backup call method.',
-        timestamp: '2026-01-28T09:45:00Z',
-      },
-      {
-        id: 'c3',
-        from: 'customer',
-        senderName: 'Sarah Mitchell',
-        message: 'Thank you for the quick response! The technician is here now.',
-        timestamp: '2026-01-28T10:30:00Z',
-      },
-      {
-        id: 'c4',
-        from: 'team',
-        senderName: 'Rich Frampton',
-        message: 'Great! John found a loose connection at the pillow speaker. It\'s been repaired and tested. Please confirm the system is working properly.',
-        timestamp: '2026-01-28T14:30:00Z',
+        senderName: 'Maria Garcia',
+        message: 'Four nurse call stations in the emergency department are not responding. Rooms E-101, E-102, E-105, and E-108. This started about an hour ago. This is affecting patient care and we need immediate assistance.',
+        timestamp: '2026-01-29T07:45:00Z',
+        attachments: [
+          { id: 'a1', name: 'er-layout-affected-rooms.pdf', type: 'pdf', url: '#', size: '245 KB' },
+        ],
       },
     ],
   },
   {
     id: 'hd2',
-    ticketNumber: 'HD-2026-002',
+    ticketNumber: 'HD-2026-006',
     customerEmail: 'facilities@chestervalleymedical.com',
     customerName: 'Tom Reynolds',
     subject: 'Need quote for additional data drops in new wing',
     description: 'We are expanding our administrative offices and need 24 additional Cat6 data drops installed. Can you provide a quote and timeline?',
     urgency: 'normal',
     status: 'new',
-    createdAt: '2026-01-29T08:00:00Z',
-    updatedAt: '2026-01-29T08:00:00Z',
+    createdAt: '2026-01-29T06:00:00Z',
+    updatedAt: '2026-01-29T06:00:00Z',
+    linkedJobId: 'auto-hd2',
+    autoJobCreated: true,
+    autoJobNumber: 'QWAQ-290601',
+    emailConfirmationSent: true,
+    attachments: [
+      { id: 'a2', name: 'office-floorplan.pdf', type: 'pdf', url: '#', size: '1.2 MB' },
+      { id: 'a3', name: 'data-drop-locations.jpg', type: 'image', url: '#', size: '890 KB' },
+    ],
     correspondence: [
       {
-        id: 'c5',
+        id: 'c2',
         from: 'customer',
         senderName: 'Tom Reynolds',
-        message: 'We are expanding our administrative offices and need 24 additional Cat6 data drops installed. Can you provide a quote and timeline?',
-        timestamp: '2026-01-29T08:00:00Z',
+        message: 'We are expanding our administrative offices and need 24 additional Cat6 data drops installed. Can you provide a quote and timeline? I\'ve attached the floor plan with proposed locations marked.',
+        timestamp: '2026-01-29T06:00:00Z',
+        attachments: [
+          { id: 'a2', name: 'office-floorplan.pdf', type: 'pdf', url: '#', size: '1.2 MB' },
+          { id: 'a3', name: 'data-drop-locations.jpg', type: 'image', url: '#', size: '890 KB' },
+        ],
       },
     ],
   },
   {
     id: 'hd3',
-    ticketNumber: 'HD-2026-003',
-    customerEmail: 'jthompson@sunrisesenior.org',
-    customerName: 'Janet Thompson',
-    subject: 'Paging system feedback/static noise',
-    description: 'Our overhead paging system has been producing static and feedback noise for the past week. It\'s very disruptive to residents. We tried adjusting the volume but the issue persists.',
+    ticketNumber: 'HD-2026-005',
+    customerEmail: 'maintenance@mapleviewsenior.org',
+    customerName: 'Robert Harris',
+    subject: 'Intercom not working in front lobby',
+    description: 'The intercom at the front entrance is not transmitting audio to the nurses station. Visitors cannot announce themselves.',
     urgency: 'normal',
-    status: 'waiting_customer',
-    createdAt: '2026-01-27T11:20:00Z',
-    updatedAt: '2026-01-28T16:00:00Z',
+    status: 'new',
+    createdAt: '2026-01-28T16:30:00Z',
+    updatedAt: '2026-01-28T16:30:00Z',
     correspondence: [
+      {
+        id: 'c3',
+        from: 'customer',
+        senderName: 'Robert Harris',
+        message: 'The intercom at the front entrance is not transmitting audio to the nurses station. Visitors cannot announce themselves. This has been happening since yesterday afternoon.',
+        timestamp: '2026-01-28T16:30:00Z',
+      },
+    ],
+  },
+  // IN PROGRESS TICKETS (assigned, work underway)
+  {
+    id: 'hd4',
+    ticketNumber: 'HD-2026-004',
+    customerEmail: 'smitchell@brandywinehospital.org',
+    customerName: 'Sarah Mitchell',
+    subject: 'Nurse call system not responding in Room 312',
+    description: 'The nurse call button in Room 312 is not lighting up at the nurses station when pressed.',
+    urgency: 'urgent',
+    status: 'in_progress',
+    createdAt: '2026-01-28T09:15:00Z',
+    updatedAt: '2026-01-29T08:30:00Z',
+    assignedTo: 'e5',
+    linkedJobId: 'j-hd004',
+    correspondence: [
+      {
+        id: 'c4',
+        from: 'customer',
+        senderName: 'Sarah Mitchell',
+        message: 'The nurse call button in Room 312 is not lighting up at the nurses station when pressed. This started happening yesterday afternoon. Patient is unable to call for assistance.',
+        timestamp: '2026-01-28T09:15:00Z',
+      },
+      {
+        id: 'c5',
+        from: 'team',
+        senderName: 'Rich Frampton',
+        message: 'Hi Sarah, thank you for reporting this. We\'ve assigned Rob Martinez to look at this today. He should be on site within the hour. In the meantime, please use the backup call method.',
+        timestamp: '2026-01-28T09:45:00Z',
+      },
       {
         id: 'c6',
         from: 'customer',
-        senderName: 'Janet Thompson',
-        message: 'Our overhead paging system has been producing static and feedback noise for the past week. It\'s very disruptive to residents. We tried adjusting the volume but the issue persists.',
-        timestamp: '2026-01-27T11:20:00Z',
+        senderName: 'Sarah Mitchell',
+        message: 'Thank you for the quick response! When should we expect Rob to arrive?',
+        timestamp: '2026-01-28T10:30:00Z',
       },
       {
         id: 'c7',
         from: 'team',
         senderName: 'Rich Frampton',
-        message: 'Hi Janet, this sounds like it could be a microphone issue or a grounding problem. Can you tell me - does the static happen only when someone is speaking, or is it constant?',
-        timestamp: '2026-01-27T14:00:00Z',
+        message: 'Rob is finishing up at another site and will be there around 11 AM. I\'ll have him check in at the nurses station when he arrives.',
+        timestamp: '2026-01-28T10:45:00Z',
       },
       {
         id: 'c8',
+        from: 'team',
+        senderName: 'Rob Martinez',
+        message: 'Hi Sarah, I\'m on site now. Found a loose connection at the pillow speaker junction. Repairing now and will test the full circuit.',
+        timestamp: '2026-01-29T08:30:00Z',
+      },
+    ],
+  },
+  {
+    id: 'hd5',
+    ticketNumber: 'HD-2026-003',
+    customerEmail: 'it@valleyclinic.com',
+    customerName: 'David Park',
+    subject: 'Network switch in server room making noise',
+    description: 'The network switch we installed last month is making a loud buzzing noise. Fan might be failing.',
+    urgency: 'normal',
+    status: 'in_progress',
+    createdAt: '2026-01-27T14:00:00Z',
+    updatedAt: '2026-01-28T11:00:00Z',
+    assignedTo: 'e6',
+    linkedJobId: 'j-hd003',
+    correspondence: [
+      {
+        id: 'c9',
+        from: 'customer',
+        senderName: 'David Park',
+        message: 'The network switch we installed last month is making a loud buzzing noise. I think the fan might be failing. It\'s in the server room so it\'s pretty annoying.',
+        timestamp: '2026-01-27T14:00:00Z',
+      },
+      {
+        id: 'c10',
+        from: 'team',
+        senderName: 'Rich Frampton',
+        message: 'Thanks for letting us know, David. That switch is still under warranty. I\'m sending Mike Chen out tomorrow to swap it with a replacement unit.',
+        timestamp: '2026-01-27T15:30:00Z',
+      },
+      {
+        id: 'c11',
+        from: 'team',
+        senderName: 'Mike Chen',
+        message: 'Hi David, I have the replacement switch and will be there tomorrow morning around 9 AM. The swap should take about 30 minutes with minimal downtime.',
+        timestamp: '2026-01-28T11:00:00Z',
+      },
+    ],
+  },
+  // AWAITING REPLY TICKETS (waiting on customer)
+  {
+    id: 'hd6',
+    ticketNumber: 'HD-2026-002',
+    customerEmail: 'jthompson@sunrisesenior.org',
+    customerName: 'Janet Thompson',
+    subject: 'Paging system feedback/static noise',
+    description: 'Our overhead paging system has been producing static and feedback noise for the past week.',
+    urgency: 'normal',
+    status: 'waiting_customer',
+    createdAt: '2026-01-26T11:20:00Z',
+    updatedAt: '2026-01-27T16:00:00Z',
+    assignedTo: 'e7',
+    correspondence: [
+      {
+        id: 'c12',
+        from: 'customer',
+        senderName: 'Janet Thompson',
+        message: 'Our overhead paging system has been producing static and feedback noise for the past week. It\'s very disruptive to residents. We tried adjusting the volume but the issue persists.',
+        timestamp: '2026-01-26T11:20:00Z',
+      },
+      {
+        id: 'c13',
+        from: 'team',
+        senderName: 'Rich Frampton',
+        message: 'Hi Janet, this sounds like it could be a microphone issue or a grounding problem. Can you tell me - does the static happen only when someone is speaking, or is it constant?',
+        timestamp: '2026-01-26T14:00:00Z',
+      },
+      {
+        id: 'c14',
         from: 'customer',
         senderName: 'Janet Thompson',
         message: 'It happens mostly when someone speaks, but there\'s also a low hum even when no one is using the system.',
-        timestamp: '2026-01-27T16:30:00Z',
+        timestamp: '2026-01-26T16:30:00Z',
       },
       {
-        id: 'c9',
+        id: 'c15',
         from: 'team',
         senderName: 'Rich Frampton',
-        message: 'Thanks for the details. This sounds like a grounding issue with the amplifier. We can schedule a service call to diagnose and repair. What days work best for you this week?',
-        timestamp: '2026-01-28T16:00:00Z',
+        message: 'Thanks for the details. This sounds like a grounding issue with the amplifier. I have Dave Wilson available to come out Thursday or Friday. Which day works better for you?',
+        timestamp: '2026-01-27T16:00:00Z',
+      },
+    ],
+  },
+  {
+    id: 'hd7',
+    ticketNumber: 'HD-2026-001',
+    customerEmail: 'admin@stfrancisclinic.org',
+    customerName: 'Linda Chen',
+    subject: 'Security camera coverage question',
+    description: 'We want to add cameras to our parking lot. Need to know what would be involved.',
+    urgency: 'low',
+    status: 'waiting_customer',
+    createdAt: '2026-01-25T10:00:00Z',
+    updatedAt: '2026-01-26T09:00:00Z',
+    correspondence: [
+      {
+        id: 'c16',
+        from: 'customer',
+        senderName: 'Linda Chen',
+        message: 'We want to add cameras to our parking lot to improve security. Can you tell me what would be involved? We have about 40 parking spaces.',
+        timestamp: '2026-01-25T10:00:00Z',
+      },
+      {
+        id: 'c17',
+        from: 'team',
+        senderName: 'Rich Frampton',
+        message: 'Hi Linda, I\'d be happy to help. For a lot that size, we\'d typically recommend 4-6 cameras depending on the layout. Do you have existing conduit from the building to the parking area, or would we need to trench?',
+        timestamp: '2026-01-26T09:00:00Z',
+      },
+    ],
+  },
+  // RESOLVED TICKETS (completed)
+  {
+    id: 'hd8',
+    ticketNumber: 'HD-2025-089',
+    customerEmail: 'facilities@mapleviewsenior.org',
+    customerName: 'Robert Harris',
+    subject: 'Annual fire alarm inspection',
+    description: 'Need to schedule annual fire alarm system inspection for compliance.',
+    urgency: 'normal',
+    status: 'resolved',
+    createdAt: '2026-01-20T09:00:00Z',
+    updatedAt: '2026-01-24T16:00:00Z',
+    assignedTo: 'e4',
+    linkedJobId: 'j-hd089',
+    correspondence: [
+      {
+        id: 'c18',
+        from: 'customer',
+        senderName: 'Robert Harris',
+        message: 'Hi, we need to schedule our annual fire alarm system inspection. Our certificate expires February 15th.',
+        timestamp: '2026-01-20T09:00:00Z',
+      },
+      {
+        id: 'c19',
+        from: 'team',
+        senderName: 'Rich Frampton',
+        message: 'Hi Robert, I have John Smith available next week. Does January 23rd work for the inspection?',
+        timestamp: '2026-01-20T11:00:00Z',
+      },
+      {
+        id: 'c20',
+        from: 'customer',
+        senderName: 'Robert Harris',
+        message: 'January 23rd works great. Please have him check in at the main office when he arrives.',
+        timestamp: '2026-01-20T14:00:00Z',
+      },
+      {
+        id: 'c21',
+        from: 'team',
+        senderName: 'John Smith',
+        message: 'Inspection completed. All devices passed. I\'ve left the compliance certificate with the front desk. You\'re good for another year!',
+        timestamp: '2026-01-24T16:00:00Z',
+      },
+    ],
+  },
+  {
+    id: 'hd9',
+    ticketNumber: 'HD-2025-088',
+    customerEmail: 'it@valleyclinic.com',
+    customerName: 'David Park',
+    subject: 'Add network drops to exam room 4',
+    description: 'We need two additional network drops in exam room 4 for new equipment.',
+    urgency: 'normal',
+    status: 'resolved',
+    createdAt: '2026-01-18T13:00:00Z',
+    updatedAt: '2026-01-22T15:00:00Z',
+    assignedTo: 'e6',
+    linkedJobId: 'j-hd088',
+    correspondence: [
+      {
+        id: 'c22',
+        from: 'customer',
+        senderName: 'David Park',
+        message: 'We need two additional network drops in exam room 4 for new diagnostic equipment we\'re installing next month.',
+        timestamp: '2026-01-18T13:00:00Z',
+      },
+      {
+        id: 'c23',
+        from: 'team',
+        senderName: 'Rich Frampton',
+        message: 'No problem, David. Mike can be there Wednesday. He\'ll need access to the IDF closet and exam room 4.',
+        timestamp: '2026-01-18T14:00:00Z',
+      },
+      {
+        id: 'c24',
+        from: 'team',
+        senderName: 'Mike Chen',
+        message: 'All done! Two Cat6 drops installed and tested. Both showing gigabit connection. Invoice will follow.',
+        timestamp: '2026-01-22T15:00:00Z',
       },
     ],
   },
