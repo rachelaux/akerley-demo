@@ -31,7 +31,7 @@ const calculateJobCost = (jobId: string): number => {
   const materialsCost = mockTMTickets
     .filter(t => t.jobId === jobId)
     .reduce((sum, t) => {
-      const matCost = t.materials?.reduce((m, mat) => m + (mat.quantity * (mat.unitCost || 0)), 0) || 0;
+      const matCost = t.materials?.reduce((m, mat) => m + (mat.quantity * (mat.cost || 0)), 0) || 0;
       return sum + matCost;
     }, 0);
   
